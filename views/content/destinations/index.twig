@@ -1,0 +1,1992 @@
+{% extends 'layouts/base.twig' %}
+
+{# Travel-site listing for the `destinations` content type.
+   The route delivers the usual CMS index payload (`index_entries`, `index_page`,
+   `index_total_pages`, `content_type`, etc.). We enrich each entry on the fly
+   with destination-specific data — IATA + lowest known Avios fare — via the
+   adr_index_cards() Twig function (two SQL queries total regardless of page
+   size). Cards are image-led, with a "London → IATA" tag, a "From X Avios"
+   pill, and a short excerpt. Client-side filter lets users type to narrow the
+   visible grid without a server round-trip. #}
+
+{% set _site = settings.site_name|default('FL350') %}
+{% set _title = content_index_title|default('Destinations') %}
+
+{% block title %}{{ _title|e }} — {{ _site|e }}{% endblock %}
+{% block meta_description %}Independent reviews of every British Airways destination you can reach on Avios from London Heathrow. Compare lowest Avios fares, peak and off-peak windows, and the cabins worth booking.{% endblock %}
+
+{# The /destinations route in the ADR plugin pre-enriches each entry with
+   `iata` and `min_avios` so the template doesn't need to call
+   `adr_index_cards()`. As a fallback (e.g. when this template is rendered by
+   the generic CMS index route because the plugin is disabled), call the Twig
+   helper to enrich on the fly. #}
+{% set _has_inline_enrich = index_entries|default([])|length > 0 and index_entries|first.iata is defined %}
+{% set _cards = {} %}
+{% if not _has_inline_enrich %}
+  {% set _entry_ids = index_entries|default([])|map(e => e.row.id) %}
+  {% set _cards = _entry_ids|length > 0 ? adr_index_cards(_entry_ids) : {} %}
+{% endif %}
+
+{% set _total = index_total|default(index_entries|default([])|length) %}
+
+{# Site-wide "lowest fare" — use the filter-bucket counts as a quick proxy when
+   present, otherwise fall back to scanning the visible cards. #}
+{% set _lowest = 0 %}
+{% if _has_inline_enrich %}
+  {% for e in index_entries %}
+    {% if e.min_avios > 0 and (_lowest == 0 or e.min_avios < _lowest) %}
+      {% set _lowest = e.min_avios %}
+    {% endif %}
+  {% endfor %}
+{% else %}
+  {% for c in _cards %}
+    {% if c.min_avios > 0 and (_lowest == 0 or c.min_avios < _lowest) %}
+      {% set _lowest = c.min_avios %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+
+{# Filter pill thresholds — keep in sync with the server-side bucket counts in
+   the plugin route. Each pill filters cards client-side via `data-min-avios`. #}
+{% set _filter_thresholds = dest_filter_thresholds|default([10000, 15000, 25000, 50000]) %}
+{% set _filter_counts     = dest_filter_counts|default({}) %}
+
+{# Cabin filter — labels map slug (URL-safe) → display label, availability
+   maps slug → count of destinations that actually have a fare in that
+   cabin. The default-shipped order puts Economy first as the most common
+   pick. #}
+{% set _cabin_labels = dest_cabin_labels|default({
+  economy: 'Economy',
+  premium: 'Premium Economy',
+  business: 'Business',
+  first: 'First',
+}) %}
+{% set _cabin_availability = dest_cabin_availability|default({}) %}
+
+{# Map view payload — only present when the ADR plugin route renders this
+   template. Empty array means "no map view available", which the template uses
+   to skip the toggle UI gracefully. #}
+{% set _map_points = dest_map_points|default([]) %}
+
+{% block head_extra %}
+  {{ parent() }}
+  {% if _map_points|length > 0 %}
+    {# Leaflet ships as a single CSS + JS pair; pinned to a known version so the
+       page doesn't break if the library has a major release. SRI hashes match
+       the official 1.9.4 release artifacts on jsdelivr (which the site CSP
+       already allows). #}
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    >
+  {% endif %}
+  <style>
+    /* -- /destinations index page -------------------------------------------
+       Prefix everything with `.dest-` so styles never leak into other pages.
+       Layout follows the standard travel-site browse: full-bleed photo hero
+       with a translucent search/stats card, then a responsive image-led grid,
+       then a numeric pager. */
+
+    .dest-hero {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      color: #fff;
+      padding: 72px 0 80px;
+      background:
+        linear-gradient(180deg, rgba(7, 22, 45, .65) 0%, rgba(7, 22, 45, .45) 60%, rgba(7, 22, 45, .8) 100%),
+        url('https://images.unsplash.com/photo-1500835556837-99ac94a94552?q=80&w=2000&auto=format&fit=crop') center / cover no-repeat;
+    }
+    .dest-hero::after {
+      /* Subtle "boarding card" stripes at the bottom for a travel-document
+         flavour — almost invisible, just enough to feel deliberate. */
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 8px;
+      background: repeating-linear-gradient(135deg,
+        rgba(255, 255, 255, .14) 0 12px,
+        rgba(255, 255, 255, 0) 12px 24px);
+      pointer-events: none;
+    }
+    .dest-hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .85);
+      font-weight: 700;
+      margin: 0 0 14px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .dest-hero__eyebrow i { color: #fcd34d; font-size: 12px; }
+    .dest-hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 5.4vw, 56px);
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      max-width: 16ch;
+    }
+    .dest-hero h1 .accent {
+      background: linear-gradient(120deg, #fcd34d 0%, #f59e0b 70%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .dest-hero p.dest-hero__lede {
+      max-width: 640px;
+      margin: 0 0 28px;
+      color: rgba(255, 255, 255, .88);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    .dest-hero__stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .dest-hero__stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .22);
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+    }
+    .dest-hero__stat i { color: #fcd34d; font-size: 16px; }
+    .dest-hero__stat-num {
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.01em;
+    }
+    .dest-hero__stat-label {
+      font-size: 12px;
+      color: rgba(255, 255, 255, .8);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    /* Search field — translucent pill that sits in the hero. Picks up Font
+       Awesome via a CSS content rule so we don't need an extra <i> in the
+       markup. */
+    .dest-hero__search {
+      max-width: 520px;
+      margin: 28px 0 0;
+      position: relative;
+    }
+    .dest-hero__search input {
+      width: 100%;
+      padding: 14px 18px 14px 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      font: inherit;
+      font-size: 15px;
+      background: rgba(255, 255, 255, .96);
+      color: #0f172a;
+      box-shadow: 0 14px 30px rgba(7, 22, 45, .18);
+    }
+    .dest-hero__search input:focus {
+      outline: 2px solid #fcd34d;
+      outline-offset: 1px;
+    }
+    .dest-hero__search::before {
+      content: "\f002";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      left: 18px; top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* -- Filter pills ------------------------------------------------------ */
+    .dest-filters {
+      margin: 32px 0 18px;
+      padding: 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(7, 22, 45, .04);
+    }
+    .dest-filters__head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #64748b;
+      margin: 0 0 10px;
+      padding: 0 4px;
+    }
+    .dest-filters__head i { color: #1557e8; font-size: 12px; }
+    .dest-filters__list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .dest-filters__divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, #e5e7eb 20%, #e5e7eb 80%, transparent);
+      margin: 16px 0 12px;
+    }
+    .dest-filter i.fa-solid {
+      color: rgb(var(--tier));
+    }
+    .dest-filter.is-active i.fa-solid { color: inherit; }
+    /* Each pill carries its own `--tier` RGB triplet (set inline in the
+       template). Idle state pulls in a hint of the colour on the border and
+       count chip; hover saturates it; active fills the pill entirely. The
+       "All destinations" pill uses slate to read as neutral. */
+    .dest-filter {
+      --tier: 100, 116, 139; /* slate fallback */
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--tier), .25);
+      background: #fff;
+      color: #334155;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .14s, border-color .14s, color .14s, transform .14s, box-shadow .14s;
+    }
+    .dest-filter:hover {
+      border-color: rgba(var(--tier), .55);
+      color: rgb(var(--tier));
+      background: rgba(var(--tier), .06);
+    }
+    .dest-filter.is-active {
+      background: rgb(var(--tier));
+      border-color: rgb(var(--tier));
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(var(--tier), .3);
+    }
+    .dest-filter.is-active:hover {
+      background: rgb(var(--tier));
+      filter: brightness(.92);
+    }
+    .dest-filter[disabled] {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+    .dest-filter__count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(var(--tier), .12);
+      color: rgb(var(--tier));
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0;
+      transition: background .14s, color .14s;
+    }
+    .dest-filter:hover .dest-filter__count {
+      background: rgba(var(--tier), .18);
+    }
+    .dest-filter.is-active .dest-filter__count {
+      background: rgba(255, 255, 255, .22);
+      color: #fff;
+    }
+
+    /* -- Grid + control bar ------------------------------------------------- */
+    .dest-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 24px 0 18px;
+    }
+    .dest-controls__count { color: #475569; font-size: 14px; }
+    .dest-controls__count strong { color: #0f172a; font-weight: 800; }
+    .dest-controls__reset {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1557e8;
+      text-decoration: none;
+      display: none; /* shown by JS when a filter is active */
+    }
+    .dest-controls__reset:hover { text-decoration: underline; }
+
+    /* -- View toggle (Grid ↔ Map) ------------------------------------------ */
+    .dest-view {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 12px;
+      background: #f1f5f9;
+      border: 1px solid #e5e7eb;
+    }
+    .dest-view__btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 0;
+      background: transparent;
+      color: #475569;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .15s, color .15s, box-shadow .15s;
+    }
+    .dest-view__btn i { font-size: 12px; }
+    .dest-view__btn:hover { color: #0f172a; }
+    .dest-view__btn.is-active {
+      background: #fff;
+      color: #1557e8;
+      box-shadow: 0 1px 3px rgba(7, 22, 45, .1);
+    }
+
+    /* -- Map explorer (map-first layout) ----------------------------------- */
+    .dest-explorer { margin: 0 0 28px; }
+    .dest-explorer--grid .dest-map,
+    .dest-explorer--grid .dest-map-legend { display: none; }
+    .dest-explorer--grid .dest-map-wrap {
+      height: auto;
+      margin-bottom: 18px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      overflow: visible;
+    }
+    .dest-explorer--grid .dest-map-panel {
+      position: static;
+      width: 100%;
+      max-width: none;
+      max-height: none;
+      box-shadow: 0 1px 2px rgba(7, 22, 45, .04);
+    }
+
+    /* -- Map container ----------------------------------------------------- */
+    .dest-map-wrap {
+      position: relative;
+      margin: 0 0 56px;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 24px rgba(7, 22, 45, .08);
+      background: #f8fafc;
+    }
+    .dest-map {
+      width: 100%;
+      height: min(72vh, 720px);
+      min-height: 420px;
+      background: #eef2f7;
+    }
+    .dest-map-panel {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 450;
+      width: min(340px, calc(100% - 28px));
+      max-height: calc(100% - 28px);
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+      background: rgba(255, 255, 255, .97);
+      border: 1px solid rgba(7, 22, 45, .1);
+      border-radius: 16px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 12px 32px rgba(7, 22, 45, .18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+    .dest-map-panel__head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 0 0 10px;
+    }
+    .dest-map-panel__head h2 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: #0f172a;
+    }
+    .dest-map-panel__head h2 i { color: #1557e8; margin-right: 6px; }
+    .dest-map-panel__toggle {
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      cursor: pointer;
+      display: none;
+    }
+    .dest-map-panel__search {
+      position: relative;
+      margin: 0 0 12px;
+    }
+    .dest-map-panel__search input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 14px;
+      background: #fff;
+    }
+    .dest-map-panel__search input:focus {
+      outline: 2px solid #1557e8;
+      outline-offset: 1px;
+    }
+    .dest-map-panel__search::before {
+      content: "\f002";
+      font-family: "Font Awesome 6 Free";
+      font-weight: 900;
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .dest-map-panel .dest-filters {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      border-radius: 0;
+    }
+    .dest-map-panel__foot {
+      margin: 12px 0 0;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #475569;
+    }
+    .dest-map-panel__foot strong { color: #0f172a; font-weight: 800; }
+    .dest-map-panel.is-collapsed .dest-filters,
+    .dest-map-panel.is-collapsed .dest-map-panel__search,
+    .dest-map-panel.is-collapsed .dest-map-panel__foot { display: none; }
+    @media (max-width: 720px) {
+      .dest-map-panel__toggle { display: inline-flex; align-items: center; justify-content: center; }
+      .dest-map-panel {
+        top: auto;
+        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        width: auto;
+        max-height: 45vh;
+      }
+    }
+
+    .dest-map-legend {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      z-index: 401;
+      background: rgba(255, 255, 255, .96);
+      border: 1px solid rgba(7, 22, 45, .08);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 14px rgba(7, 22, 45, .1);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-size: 11px;
+      font-weight: 700;
+      color: #334155;
+      max-width: 220px;
+    }
+    .dest-map-legend__title {
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: #64748b;
+      margin: 0 0 6px;
+    }
+    .dest-map-legend__row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 0;
+    }
+    .dest-map-legend__swatch {
+      width: 14px; height: 14px;
+      border-radius: 4px;
+      border: 1.5px solid #fff;
+      box-shadow: 0 1px 3px rgba(7, 22, 45, .25);
+      flex: none;
+    }
+
+    /* -- Custom map markers (DivIcons) ------------------------------------- */
+    .dest-marker {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 36px;
+      padding: 3px 7px 4px;
+      border-radius: 8px;
+      background: rgb(var(--tier, 21, 87, 232));
+      color: #fff;
+      font-weight: 900;
+      font-size: 10px;
+      letter-spacing: .04em;
+      border: 1.5px solid #fff;
+      box-shadow: 0 3px 8px rgba(7, 22, 45, .35);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .dest-marker::after {
+      content: "";
+      position: absolute;
+      bottom: -5px; left: 50%;
+      transform: translateX(-50%);
+      width: 0; height: 0;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 5px solid rgb(var(--tier, 21, 87, 232));
+      filter: drop-shadow(0 1px 1px rgba(7, 22, 45, .25));
+    }
+    .dest-marker:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(7, 22, 45, .45);
+      z-index: 500 !important;
+    }
+    .dest-marker--origin {
+      background: #0f172a;
+      color: #fbbf24;
+      border-color: #fbbf24;
+      padding: 4px 9px;
+    }
+    .dest-marker--origin::after { border-top-color: #0f172a; }
+
+    /* -- Map popup --------------------------------------------------------- */
+    .leaflet-popup-content-wrapper {
+      border-radius: 14px !important;
+      padding: 0 !important;
+      box-shadow: 0 18px 40px rgba(7, 22, 45, .25) !important;
+    }
+    .leaflet-popup-content {
+      margin: 0 !important;
+      width: 240px !important;
+    }
+    .leaflet-popup-tip { box-shadow: 0 6px 12px rgba(7, 22, 45, .15) !important; }
+
+    .dest-popup { display: flex; flex-direction: column; }
+    .dest-popup__img {
+      width: 100%; height: 110px; object-fit: cover; display: block;
+      background: linear-gradient(135deg, #dbeafe, #fef3c7);
+    }
+    .dest-popup__body {
+      padding: 12px 14px 14px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .dest-popup__title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -.01em;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dest-popup__title small { font-size: 14px; }
+    .dest-popup__route {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .dest-popup__price {
+      display: inline-flex; align-items: baseline; gap: 4px;
+      align-self: flex-start;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(var(--tier, 21, 87, 232), .12);
+      color: rgb(var(--tier, 21, 87, 232));
+      font-size: 12px; font-weight: 800;
+      margin-top: 2px;
+    }
+    .dest-popup__price small {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      opacity: .8;
+    }
+    .dest-popup__cta {
+      display: inline-flex; align-items: center; gap: 4px;
+      margin-top: 6px;
+      padding: 7px 12px;
+      border-radius: 9px;
+      background: rgb(var(--tier, 21, 87, 232));
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: filter .15s;
+    }
+    .dest-popup__cta:hover { filter: brightness(1.1); }
+    .dest-popup__cta i { font-size: 10px; }
+
+    /* Hidden states for view toggle. Using `is-hidden` rather than the [hidden]
+       attribute keeps things layered cleanly with the existing `[hidden]`
+       behaviour used for filtered cards. */
+    .dest-grid.is-hidden,
+    .dest-map-wrap.is-hidden,
+    .dest-pager.is-hidden { display: none !important; }
+
+    .dest-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 24px;
+      margin: 0 0 56px;
+    }
+
+    /* ----------------------------------------------------------------------
+       Card shell. The `--tier` custom property is set inline by the template
+       based on the lowest Avios fare for the destination; all tier-coloured
+       accents (top stripe, price pill background) read from it so the colour
+       lives in one place per card.
+       ---------------------------------------------------------------------- */
+    .dest-card {
+      --tier: 21, 87, 232; /* default blue */
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid #eef0f5;
+      border-radius: 20px;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 1px 2px rgba(7, 22, 45, .04);
+      transition: transform .25s cubic-bezier(.2, .8, .2, 1),
+                  box-shadow .25s ease,
+                  border-color .25s ease;
+      isolation: isolate;
+    }
+    .dest-card::before {
+      /* Tier accent stripe along the top edge of the card. */
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgb(var(--tier));
+      opacity: .75;
+      z-index: 2;
+    }
+    .dest-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 26px 50px -18px rgba(7, 22, 45, .25),
+                  0 4px 10px rgba(7, 22, 45, .04);
+      border-color: rgba(var(--tier), .35);
+    }
+    .dest-card:hover .dest-card__img img { transform: scale(1.06); }
+    .dest-card:hover .dest-card__cta {
+      background: rgba(var(--tier), 1);
+      color: #fff;
+      border-color: rgba(var(--tier), 1);
+    }
+    .dest-card:hover .dest-card__cta i { transform: translateX(3px); }
+
+    /* -- Image area -------------------------------------------------------- */
+    .dest-card__img {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      background: linear-gradient(135deg, #dbeafe 0%, #eff6ff 50%, #fef3c7 100%);
+    }
+    .dest-card__img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .4s ease;
+      display: block;
+    }
+    .dest-card__img-placeholder {
+      position: absolute; inset: 0;
+      display: grid; place-items: center;
+      color: rgba(15, 23, 42, .35);
+      font-size: 44px;
+    }
+    .dest-card__img::after {
+      /* Soft gradient on the image bottom so the route + price pills stay
+         legible even against bright photos. */
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 60%;
+      background: linear-gradient(180deg, rgba(7, 22, 45, 0) 0%, rgba(7, 22, 45, .55) 100%);
+      pointer-events: none;
+    }
+
+    /* -- Route chip (boarding-pass style) ---------------------------------- */
+    .dest-card__route {
+      position: absolute;
+      left: 14px; bottom: 14px;
+      z-index: 1;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .92);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      box-shadow: 0 4px 12px rgba(7, 22, 45, .18);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .dest-card__route-iata {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(var(--tier), .12);
+      color: rgb(var(--tier));
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+    .dest-card__route-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      color: #94a3b8;
+    }
+    .dest-card__route-line::before,
+    .dest-card__route-line::after {
+      content: "";
+      width: 12px;
+      border-top: 1.5px dotted currentColor;
+    }
+    .dest-card__route-line i {
+      font-size: 10px;
+      color: rgb(var(--tier));
+    }
+
+    /* -- Price badge (top-right of image, primary visual hero) ------------- */
+    .dest-card__price {
+      position: absolute;
+      top: 12px; right: 12px;
+      z-index: 1;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      padding: 8px 12px 7px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .96);
+      color: #0f172a;
+      box-shadow: 0 6px 18px rgba(7, 22, 45, .18),
+                  inset 0 0 0 1px rgba(7, 22, 45, .04);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      line-height: 1;
+    }
+    .dest-card__price--unknown {
+      background: rgba(255, 255, 255, .9);
+      padding: 9px 14px;
+    }
+    .dest-card__price-label {
+      display: block;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: rgb(var(--tier));
+      margin-bottom: 3px;
+    }
+    .dest-card__price-num {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -.01em;
+      color: #0f172a;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+    .dest-card__price-num small {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #64748b;
+    }
+
+    /* -- Body -------------------------------------------------------------- */
+    .dest-card__body {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .dest-card__name {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      line-height: 1.18;
+    }
+    .dest-card__excerpt {
+      margin: 0;
+      color: #64748b;
+      font-size: 13.5px;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .dest-card__foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .dest-card__meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      color: #94a3b8;
+    }
+    .dest-card__meta i { font-size: 10px; color: rgb(var(--tier)); }
+    .dest-card__cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(var(--tier), .25);
+      background: rgba(var(--tier), .06);
+      color: rgb(var(--tier));
+      font-weight: 700;
+      font-size: 12.5px;
+      letter-spacing: .01em;
+      transition: background .2s, color .2s, border-color .2s;
+    }
+    .dest-card__cta i {
+      font-size: 10px;
+      transition: transform .2s ease;
+    }
+
+    .dest-empty {
+      text-align: center;
+      padding: 80px 16px;
+      color: #64748b;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 18px;
+      margin: 36px 0;
+    }
+    .dest-empty i { font-size: 28px; color: #94a3b8; margin-bottom: 8px; display: block; }
+
+    .dest-card[hidden] { display: none !important; }
+
+    /* -- Pager ------------------------------------------------------------- */
+    .dest-pager {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 16px 0 80px;
+    }
+    .dest-pager__step,
+    .dest-pager__num {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #e5e7eb;
+      background: #fff;
+      color: #0f172a;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .14s, border-color .14s, color .14s;
+    }
+    .dest-pager__step:hover,
+    .dest-pager__num:hover {
+      background: #f3f6fc;
+      border-color: #c7d3eb;
+      color: #1557e8;
+    }
+    .dest-pager__num--current {
+      background: #1557e8;
+      border-color: #1557e8;
+      color: #fff;
+    }
+    .dest-pager__num--current:hover {
+      background: #1557e8;
+      color: #fff;
+    }
+    .dest-pager__step--disabled {
+      color: #94a3b8;
+      background: #f8fafc;
+      pointer-events: none;
+    }
+    .dest-pager__ellipsis {
+      padding: 8px 4px;
+      color: #94a3b8;
+      font-weight: 700;
+    }
+
+    @media (max-width: 640px) {
+      .dest-hero { padding: 56px 0 60px; }
+      .dest-hero__stats { gap: 8px; }
+      .dest-hero__stat { padding: 8px 12px; }
+      .dest-grid { gap: 16px; grid-template-columns: 1fr; }
+      .dest-card__price { top: 10px; right: 10px; padding: 7px 10px 6px; }
+      .dest-card__price-num { font-size: 16px; }
+      .dest-card__route { left: 10px; bottom: 10px; padding: 5px 10px 5px 6px; }
+      .dest-card__name { font-size: 19px; }
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+  <section class="dest-hero">
+    <div class="container">
+      <span class="dest-hero__eyebrow"><i class="fa-solid fa-plane-departure"></i> From London Heathrow</span>
+      <h1>Avios <span class="accent">destinations</span><br>worth flying to.</h1>
+      <p class="dest-hero__lede">Independent reviews of every British Airways destination you can book on Avios — with the lowest Avios cost, the cabin worth booking, and a verdict on whether it's actually a good redemption.</p>
+
+      <div class="dest-hero__stats">
+        <div class="dest-hero__stat">
+          <i class="fa-solid fa-globe"></i>
+          <div>
+            <div class="dest-hero__stat-num">{{ _total|number_format }}</div>
+            <div class="dest-hero__stat-label">Destinations reviewed</div>
+          </div>
+        </div>
+        {% if _lowest > 0 %}
+          <div class="dest-hero__stat">
+            <i class="fa-solid fa-tag"></i>
+            <div>
+              <div class="dest-hero__stat-num">From {{ _lowest|number_format }} Avios</div>
+              <div class="dest-hero__stat-label">Lowest fare on file</div>
+            </div>
+          </div>
+        {% endif %}
+        <div class="dest-hero__stat">
+          <i class="fa-solid fa-rotate"></i>
+          <div>
+            <div class="dest-hero__stat-num">Updated weekly</div>
+            <div class="dest-hero__stat-label">Live BA fare data</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dest-hero__search">
+        <input id="dest-search" type="search" placeholder="Search by destination or IATA code (e.g. BCN, Vienna)…" autocomplete="off" aria-label="Search destinations" />
+      </div>
+    </div>
+  </section>
+
+  <main class="container" id="main-content">
+    {% set _pill_colours = {
+      0: '100, 116, 139',
+      10000: '11, 139, 85',
+      15000: '13, 148, 136',
+      25000: '21, 87, 232',
+      50000: '217, 119, 6',
+    } %}
+    {% set _cabin_icons = {
+      economy: 'fa-plane',
+      premium: 'fa-plane-departure',
+      business: 'fa-briefcase',
+      first: 'fa-crown',
+    } %}
+
+    {% if _lowest > 0 %}
+      <script type="application/json" id="dest-filter-counts">
+        {{ _filter_counts|json_encode|raw }}
+      </script>
+    {% endif %}
+
+    <div class="dest-controls">
+      <p class="dest-controls__count">
+        Showing <strong id="dest-visible-count">{{ _total|number_format }}</strong> of <strong>{{ _total|number_format }}</strong> destination{{ _total == 1 ? '' : 's' }} on FL350
+      </p>
+      {% if _map_points|length > 0 %}
+        <div class="dest-view" role="tablist" aria-label="Choose view">
+          <button type="button" class="dest-view__btn" role="tab" aria-selected="false" data-view="grid">
+            <i class="fa-solid fa-grip"></i> Grid
+          </button>
+          <button type="button" class="dest-view__btn is-active" role="tab" aria-selected="true" data-view="map">
+            <i class="fa-solid fa-earth-europe"></i> Map
+          </button>
+        </div>
+      {% endif %}
+      <a class="dest-controls__reset" href="#" id="dest-reset">Clear filters</a>
+    </div>
+
+    {% if _map_points|length > 0 and _lowest > 0 %}
+      <div class="dest-explorer dest-explorer--map" id="dest-explorer">
+        <div class="dest-map-wrap" id="dest-map-wrap">
+          <div class="dest-map" id="dest-map" aria-label="Interactive map of Avios destinations"></div>
+          <div class="dest-map-legend" aria-hidden="true">
+            <p class="dest-map-legend__title">Lowest Avios fare</p>
+            <div class="dest-map-legend__row">
+              <span class="dest-map-legend__swatch" style="background:rgb(11,139,85);"></span> Short haul
+            </div>
+            <div class="dest-map-legend__row">
+              <span class="dest-map-legend__swatch" style="background:rgb(21,87,232);"></span> Short–medium
+            </div>
+            <div class="dest-map-legend__row">
+              <span class="dest-map-legend__swatch" style="background:rgb(217,119,6);"></span> Long haul
+            </div>
+            <div class="dest-map-legend__row">
+              <span class="dest-map-legend__swatch" style="background:rgb(124,58,237);"></span> Ultra long
+            </div>
+            <div class="dest-map-legend__row">
+              <span class="dest-map-legend__swatch" style="background:#0f172a;border-color:#fbbf24;"></span> LHR
+            </div>
+          </div>
+          <aside class="dest-map-panel" id="dest-map-panel" aria-label="Map filters">
+            <div class="dest-map-panel__head">
+              <h2><i class="fa-solid fa-sliders" aria-hidden="true"></i> Filter map</h2>
+              <button type="button" class="dest-map-panel__toggle" id="dest-map-panel-toggle" aria-expanded="true" aria-controls="dest-map-panel-body" title="Collapse filters">
+                <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+              </button>
+            </div>
+            <div id="dest-map-panel-body">
+              <div class="dest-map-panel__search">
+                <input id="dest-map-search" type="search" placeholder="Search destination or IATA…" autocomplete="off" aria-label="Search on map" />
+              </div>
+              {% include 'content/destinations/_dest_filter_panel.twig' with {
+                pill_colours: _pill_colours,
+                cabin_labels: _cabin_labels,
+                cabin_icons: _cabin_icons,
+                cabin_availability: _cabin_availability,
+                filter_thresholds: _filter_thresholds,
+                filter_counts: _filter_counts,
+                total: _total,
+              } %}
+              <p class="dest-map-panel__foot">
+                <span id="dest-map-match-count">{{ _total|number_format }}</span> pin{{ _total == 1 ? '' : 's' }} on map
+              </p>
+            </div>
+          </aside>
+        </div>
+        <script
+          type="application/json"
+          id="dest-map-data"
+          data-airports-url="{{ theme_asset('data/airports.json')|e('html_attr') }}"
+        >{{ _map_points|json_encode|raw }}</script>
+      </div>
+    {% elseif _lowest > 0 %}
+      {% include 'content/destinations/_dest_filter_panel.twig' with {
+        pill_colours: _pill_colours,
+        cabin_labels: _cabin_labels,
+        cabin_icons: _cabin_icons,
+        cabin_availability: _cabin_availability,
+        filter_thresholds: _filter_thresholds,
+        filter_counts: _filter_counts,
+        total: _total,
+      } %}
+    {% endif %}
+
+    {% if index_entries|default([])|length == 0 %}
+      <div class="dest-empty">
+        <i class="fa-solid fa-plane-circle-exclamation"></i>
+        <p>No destinations have been reviewed yet — check back soon.</p>
+      </div>
+    {% else %}
+      <div class="dest-grid{% if _map_points|length > 0 %} is-hidden{% endif %}" id="dest-grid">
+        {% for item in index_entries %}
+          {% set _row = item.row %}
+          {% set _eid = _row.id %}
+          {# Prefer inline-enriched fields from the plugin route; fall back to
+             the adr_index_cards() lookup used when this template is rendered
+             by the generic CMS index route. #}
+          {% if _has_inline_enrich %}
+            {% set _iata = item.iata|default('') %}
+            {% set _min_avios = item.min_avios|default(0) %}
+          {% else %}
+            {% set _card = _cards[_eid]|default({}) %}
+            {% set _iata = _card.iata|default('') %}
+            {% set _min_avios = _card.min_avios|default(0) %}
+          {% endif %}
+          {% set _slug = _row.slug %}
+          {% set _href = '/' ~ content_type.slug|default('destinations') ~ '/' ~ _slug %}
+          {% set _search_key = (_row.title ~ ' ' ~ _iata)|lower %}
+
+          {# Tier colour for the price pill + accents. Bands chosen to mirror
+             the filter pills so the visual tier matches the filter the user
+             is exploring. Stored as an RGB triplet so the CSS can blend it
+             with alpha for backgrounds and hover states. #}
+          {% if _min_avios <= 0 %}
+            {% set _tier_rgb = '148, 163, 184' %} {# slate-400 — unknown #}
+            {% set _tier_label = 'Fares loading' %}
+          {% elseif _min_avios <= 10000 %}
+            {% set _tier_rgb = '11, 139, 85' %}   {# emerald — sweet spot #}
+            {% set _tier_label = 'Short haul' %}
+          {% elseif _min_avios <= 25000 %}
+            {% set _tier_rgb = '21, 87, 232' %}   {# brand blue — mid Avios band #}
+            {% set _tier_label = 'Short to medium haul' %}
+          {% elseif _min_avios <= 50000 %}
+            {% set _tier_rgb = '217, 119, 6' %}   {# amber — long haul band #}
+            {% set _tier_label = 'Long haul' %}
+          {% else %}
+            {% set _tier_rgb = '124, 58, 237' %}  {# violet — ultra long haul #}
+            {% set _tier_label = 'Ultra long haul' %}
+          {% endif %}
+
+          {# Per-cabin lowest fare for this destination, exposed on the card
+             so the cabin filter can switch displayed price + tier colour
+             without a round-trip. Cabins with no fare are simply absent
+             from the dataset; JS treats a missing attribute as "cabin
+             unavailable here" and hides the card when that cabin is
+             selected. #}
+          {% set _cabin_min = item.min_avios_by_cabin|default({}) %}
+
+          <a class="dest-card"
+             href="{{ _href|e('html_attr') }}"
+             data-search="{{ _search_key|e('html_attr') }}"
+             data-min-avios="{{ _min_avios }}"
+             data-min-avios-any="{{ _min_avios }}"
+             {% for _slug, _val in _cabin_min %}data-min-avios-{{ _slug }}="{{ _val }}" {% endfor %}
+             style="--tier: {{ _tier_rgb }};">
+            <div class="dest-card__img">
+              {% if item.featured_media_id|default(null) %}
+                <img
+                  src="{{ media_resize_url(item.featured_media_id, 640) }}"
+                  srcset="{{ media_resize_url(item.featured_media_id, 480) }} 480w, {{ media_resize_url(item.featured_media_id, 640) }} 640w, {{ media_resize_url(item.featured_media_id, 960) }} 960w"
+                  sizes="(max-width: 640px) 92vw, 320px"
+                  alt="{{ _row.title|e('html_attr') }}"
+                  loading="lazy"
+                  decoding="async"
+                  width="640" height="400"
+                />
+              {% elseif item.featured_url|default('')|trim != '' %}
+                <img src="{{ item.featured_url|e('html_attr') }}" alt="{{ _row.title|e('html_attr') }}" loading="lazy" decoding="async" />
+              {% else %}
+                <div class="dest-card__img-placeholder" aria-hidden="true">
+                  <i class="fa-solid fa-plane-departure"></i>
+                </div>
+              {% endif %}
+
+              {# Price hero — floats top-right of the image so it's the first
+                 thing the eye lands on. The "unknown" variant shows the call
+                 to action instead so the badge never looks empty. #}
+              {% if _min_avios > 0 %}
+                <div class="dest-card__price" aria-label="From {{ _min_avios|number_format }} Avios">
+                  <span class="dest-card__price-label">From</span>
+                  <span class="dest-card__price-num">
+                    {{ _min_avios|number_format }}<small>Avios</small>
+                  </span>
+                </div>
+              {% else %}
+                <div class="dest-card__price dest-card__price--unknown" aria-label="View fares for {{ _row.title|e('html_attr') }}">
+                  <span class="dest-card__price-label">See</span>
+                  <span class="dest-card__price-num" style="font-size:13px;">Fares</span>
+                </div>
+              {% endif %}
+
+              {# Boarding-pass style route chip — IATA code in a tinted badge
+                 with dotted connector lines, evoking a real ticket. #}
+              {% if _iata != '' %}
+                <span class="dest-card__route">
+                  <span class="dest-card__route-iata">LHR</span>
+                  <span class="dest-card__route-line"><i class="fa-solid fa-plane"></i></span>
+                  <span class="dest-card__route-iata">{{ _iata|e }}</span>
+                </span>
+              {% endif %}
+            </div>
+
+            <div class="dest-card__body">
+              <h2 class="dest-card__name">{{ _row.title|e }}</h2>
+              {% if item.excerpt_plain|default('')|trim != '' %}
+                <p class="dest-card__excerpt">{{ item.excerpt_plain|e }}</p>
+              {% else %}
+                <p class="dest-card__excerpt">Independent Avios review for {{ _row.title|e }} — fares, cabins, and what to expect on board.</p>
+              {% endif %}
+
+              <div class="dest-card__foot">
+                <span class="dest-card__meta">
+                  <i class="fa-solid fa-{{ _min_avios > 0 ? 'tag' : 'compass' }}"></i>
+                  {{ _tier_label }}
+                </span>
+                <span class="dest-card__cta">
+                  Read review <i class="fa-solid fa-arrow-right"></i>
+                </span>
+              </div>
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      {# Pagination — populated by JS. The full set of cards is rendered in
+         the DOM so the cabin / Avios / search filters can match against the
+         whole catalogue, but only one page-sized window is visible at a
+         time. The pager updates whenever filters change (page resets to 1)
+         or the user clicks a numeric / Prev / Next control.
+
+         The pager is hidden when there's only one page of matches OR when
+         the map view is active (where the geographic context wants every
+         pin visible). #}
+      <nav class="dest-pager is-hidden"
+           id="dest-pager"
+           aria-label="Destinations pagination"
+           data-page-size="12">
+      </nav>
+    {% endif %}
+  </main>
+
+  <script>
+  (function () {
+    // ====================================================================
+    //  Filtering + view toggling for the destinations index.
+    //
+    //  The page has two views over the same dataset:
+    //    1. Grid (default) — `.dest-card` elements in `#dest-grid`.
+    //    2. Map  — Leaflet map in `#dest-map`, lazy-initialised on first
+    //              switch so people who never open it pay zero cost.
+    //
+    //  A single set of state (`query`, `activeMax`) drives both. The
+    //  `applyFilters()` function updates the grid cards immediately and,
+    //  if the map has been initialised, hides/shows the corresponding
+    //  Leaflet markers via `applyMapFilters()`. This keeps the UX
+    //  consistent: changing the search box or a price pill produces the
+    //  same result in whichever view the user is looking at.
+    // ====================================================================
+    var search = document.getElementById('dest-search');
+    var grid = document.getElementById('dest-grid');
+    if (!grid) return;
+
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.dest-card'));
+    // Two independent pill groups: cabin row (data-filter-group="cabin")
+    // and Avios row (data-filter-group="avios"). The reset and view-toggle
+    // controls live outside both.
+    var aviosPills = Array.prototype.slice.call(document.querySelectorAll('[data-filter-group="avios"] .dest-filter'));
+    var cabinPills = Array.prototype.slice.call(document.querySelectorAll('[data-filter-group="cabin"] .dest-filter'));
+    var resetBtn = document.getElementById('dest-reset');
+
+    var visibleCountEl = document.getElementById('dest-visible-count');
+    var mapMatchCountEl = document.getElementById('dest-map-match-count');
+    var mapSearch = document.getElementById('dest-map-search');
+    var mapPanel = document.getElementById('dest-map-panel');
+    var mapPanelToggle = document.getElementById('dest-map-panel-toggle');
+    var explorer = document.getElementById('dest-explorer');
+    var mapWrap = document.getElementById('dest-map-wrap');
+    var mapData = document.getElementById('dest-map-data');
+
+    // Per-cabin filter counts emitted by the server. Keys are
+    // "<cabin>__all" and "<cabin>__under_<N>". Used to live-update the
+    // count pill on each Avios threshold when the user switches cabin.
+    var allCounts = {};
+    try {
+      var countsEl = document.getElementById('dest-filter-counts');
+      if (countsEl) allCounts = JSON.parse(countsEl.textContent || '{}');
+    } catch (err) { allCounts = {}; }
+
+    var activeMax = 0;
+    var activeCabin = 'any';
+    var query = '';
+
+    // ------------------------------------------------------------------
+    //  Client-side pagination
+    //
+    //  The full set of cards is rendered upfront so the filters work
+    //  across the whole catalogue. The pager just constrains *which*
+    //  matching cards are visible — applyFilters() builds the list of
+    //  matches, then this layer slices it into a single page window.
+    //  Filter changes reset to page 1 so the user never gets stuck
+    //  looking at "page 5" of an empty result set.
+    // ------------------------------------------------------------------
+    var pagerEl = document.getElementById('dest-pager');
+    var pageSize = pagerEl ? (parseInt(pagerEl.dataset.pageSize || '12', 10) || 12) : 12;
+    var currentPage = 1;
+    var pagerMode = mapWrap ? 'map' : 'grid';
+    var lastFilterToken = '';      // tracks filter state changes for auto-reset
+
+    // -----------------------------------------------------------------
+    //  Tier colours — kept in lock-step with the server-side tier()
+    //  function in the plugin route. RGB triplets so we can plug them
+    //  into the `--tier` CSS variable each card / marker reads from.
+    // -----------------------------------------------------------------
+    function tierRgb(min) {
+      if (!min || min <= 0)  return '148, 163, 184';
+      if (min <= 10000)      return '11, 139, 85';
+      if (min <= 25000)      return '21, 87, 232';
+      if (min <= 50000)      return '217, 119, 6';
+      return '124, 58, 237';
+    }
+    function tierLabel(min) {
+      if (!min || min <= 0) return 'Fares loading';
+      if (min <= 10000)     return 'Short haul';
+      if (min <= 25000)     return 'Short to medium haul';
+      if (min <= 50000)     return 'Long haul';
+      return 'Ultra long haul';
+    }
+
+    // -----------------------------------------------------------------
+    //  Card-level cabin updates
+    //
+    //  For each card we already render a `data-min-avios-<cabin>` attr
+    //  for every cabin the destination supports. When the cabin pill
+    //  changes we:
+    //    • Pick that cabin's min Avios as the card's "live" value
+    //    • Update the displayed price number + meta label + tier colour
+    //    • If the cabin has no fare for this destination, mark the card
+    //      `data-cabin-unavailable` so applyFilters() can hide it
+    // -----------------------------------------------------------------
+    function refreshCardForCabin(card) {
+      var cabin = activeCabin;
+      var attr = cabin === 'any' ? 'minAviosAny' : ('minAvios' + cabin.charAt(0).toUpperCase() + cabin.slice(1));
+      var raw = card.dataset[attr];
+      var val = raw ? parseInt(raw, 10) : 0;
+
+      var unavailable = (cabin !== 'any') && (!raw || val <= 0);
+      if (unavailable) {
+        card.dataset.cabinUnavailable = '1';
+        return;
+      }
+      delete card.dataset.cabinUnavailable;
+
+      card.dataset.minAvios = String(val);
+
+      // Update the on-image price hero. The price node is always present
+      // — the "View fares" fallback only renders when there is genuinely
+      // no fare data, which can't happen once we've established `val>0`.
+      var num = card.querySelector('.dest-card__price-num');
+      if (num) {
+        // Replace text up to <small>Avios</small>; preserve the small tag.
+        var small = num.querySelector('small');
+        var smallHtml = small ? small.outerHTML : '<small>Avios</small>';
+        num.innerHTML = val > 0
+          ? (val.toLocaleString() + smallHtml)
+          : ('Fares' + smallHtml);
+      }
+      var priceLabel = card.querySelector('.dest-card__price-label');
+      if (priceLabel) priceLabel.textContent = val > 0 ? 'From' : 'See';
+
+      // Re-tier the whole card (the same RGB variable drives stripe,
+      // price eyebrow, badges, hover border, CTA fill).
+      card.style.setProperty('--tier', tierRgb(val));
+
+      // Meta line at the bottom-left of the card body.
+      var metaText = card.querySelector('.dest-card__meta');
+      if (metaText) {
+        var icon = metaText.querySelector('i');
+        var iconHtml = icon ? icon.outerHTML : '';
+        metaText.innerHTML = iconHtml + ' ' + tierLabel(val);
+      }
+    }
+
+    function refreshAllCardsForCabin() {
+      cards.forEach(refreshCardForCabin);
+      refreshThresholdCounts();
+    }
+
+    // When cabin changes, rewrite the count pill on every Avios pill so
+    // the user sees the right "Up to 25k (12)"-style figures. Keys come
+    // straight from the server payload.
+    function refreshThresholdCounts() {
+      aviosPills.forEach(function (p) {
+        var max = parseInt(p.dataset.max || '0', 10) || 0;
+        var key = activeCabin + (max === 0 ? '__all' : ('__under_' + max));
+        var n = allCounts[key];
+        if (typeof n !== 'number') return;
+        var countEl = p.querySelector('.dest-filter__count');
+        if (countEl) countEl.textContent = n;
+        // Auto-disable empty buckets, re-enable when they re-fill.
+        if (n === 0 && max > 0) {
+          p.setAttribute('disabled', 'disabled');
+          p.setAttribute('aria-disabled', 'true');
+        } else {
+          p.removeAttribute('disabled');
+          p.removeAttribute('aria-disabled');
+        }
+      });
+
+      // If the currently-selected threshold pill just became disabled
+      // (e.g. cabin = First and "Up to 10k" now has 0 destinations),
+      // fall back to "All destinations" so the UI doesn't show an
+      // empty grid behind an active disabled pill.
+      var activeAvios = aviosPills.find(function (p) { return p.classList.contains('is-active'); });
+      if (activeAvios && activeAvios.hasAttribute('disabled')) {
+        aviosPills.forEach(function (x) {
+          x.classList.remove('is-active');
+          x.setAttribute('aria-selected', 'false');
+        });
+        var allPill = aviosPills[0];
+        if (allPill) {
+          allPill.classList.add('is-active');
+          allPill.setAttribute('aria-selected', 'true');
+          activeMax = 0;
+        }
+      }
+    }
+
+    // Build a token uniquely identifying the current filter state. When it
+    // changes between two applyFilters() calls, we know the user just
+    // tweaked a filter and reset back to page 1.
+    function filterToken() {
+      return query + '|' + activeMax + '|' + activeCabin;
+    }
+
+    function applyFilters() {
+      // If filters changed, jump back to page 1 — otherwise the user can
+      // be left looking at "page 5 of 1" after narrowing the results.
+      var token = filterToken();
+      if (token !== lastFilterToken) {
+        currentPage = 1;
+        lastFilterToken = token;
+        if (pagerMode === 'map') mapFitPending = true;
+      }
+
+      var q = query, max = activeMax;
+      // First pass: decide which cards *match* the filters (independent of
+      // pagination). We don't toggle .hidden yet — the second pass will
+      // apply the page window on top.
+      var matched = [];
+      cards.forEach(function (c) {
+        var avios = parseInt(c.dataset.minAvios || '0', 10);
+        var matchesSearch = !q || (c.dataset.search || '').indexOf(q) !== -1;
+        var matchesPrice = !max || (avios > 0 && avios <= max);
+        var matchesCabin = c.dataset.cabinUnavailable !== '1';
+        var show = matchesSearch && matchesPrice && matchesCabin;
+        c.dataset.matched = show ? '1' : '0';
+        if (show) matched.push(c);
+      });
+
+      var totalMatched = matched.length;
+      var totalPages = Math.max(1, Math.ceil(totalMatched / pageSize));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+
+      var firstIdx = (currentPage - 1) * pageSize;
+      var lastIdx = firstIdx + pageSize;
+
+      // Second pass: actually toggle .hidden so only the current page's
+      // slice of matched cards is visible.
+      cards.forEach(function (c) {
+        c.hidden = true;
+      });
+      matched.slice(firstIdx, lastIdx).forEach(function (c) {
+        c.hidden = false;
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = totalMatched.toLocaleString();
+      if (resetBtn) {
+        resetBtn.style.display = (max > 0 || q || activeCabin !== 'any')
+          ? 'inline-flex' : 'none';
+      }
+      renderPager(currentPage, totalPages, totalMatched);
+      applyMapFilters();
+      updateMapMatchCount();
+    }
+
+    function updateMapMatchCount() {
+      if (!mapMatchCountEl || !mapInstance) return;
+      var n = 0;
+      Object.keys(markersById).forEach(function (id) {
+        if (mapInstance.hasLayer(markersById[id].marker)) n++;
+      });
+      mapMatchCountEl.textContent = n.toLocaleString() + ' pin' + (n === 1 ? '' : 's') + ' on map';
+    }
+
+    // -----------------------------------------------------------------
+    //  Pager renderer — emits Prev / numeric (with smart ellipses) /
+    //  Next links matching the existing `.dest-pager` styles. Numbered
+    //  buttons emit `data-page="N"`; the click handler below does the
+    //  state update and a single applyFilters() pass.
+    // -----------------------------------------------------------------
+    function renderPager(page, total, matched) {
+      if (!pagerEl) return;
+      var hide = pagerMode === 'map' || total <= 1 || matched === 0;
+      pagerEl.classList.toggle('is-hidden', hide);
+      if (hide) {
+        pagerEl.innerHTML = '';
+        return;
+      }
+
+      // Compact list with ellipses — always show first, last, and the
+      // current ± 1, plus ellipsis markers in between. Same pattern the
+      // server pager used before, so the look stays consistent.
+      var items = [];
+      var keep = {};
+      keep[1] = keep[total] = keep[page] = true;
+      if (page - 1 >= 1) keep[page - 1] = true;
+      if (page + 1 <= total) keep[page + 1] = true;
+      for (var i = 1; i <= total; i++) {
+        if (keep[i]) items.push(i);
+        else if (items[items.length - 1] !== 'gap') items.push('gap');
+      }
+
+      var html = '';
+      // Newer / Prev
+      if (page > 1) {
+        html += '<a href="#" class="dest-pager__step" rel="prev" data-page="' + (page - 1) + '">' +
+                  '<i class="fa-solid fa-arrow-left" style="font-size:11px;"></i> Newer' +
+                '</a>';
+      } else {
+        html += '<span class="dest-pager__step dest-pager__step--disabled">' +
+                  '<i class="fa-solid fa-arrow-left" style="font-size:11px;"></i> Newer' +
+                '</span>';
+      }
+
+      items.forEach(function (it) {
+        if (it === 'gap') {
+          html += '<span class="dest-pager__ellipsis" aria-hidden="true">…</span>';
+        } else if (it === page) {
+          html += '<span class="dest-pager__num dest-pager__num--current" aria-current="page">' + it + '</span>';
+        } else {
+          html += '<a href="#" class="dest-pager__num" data-page="' + it + '">' + it + '</a>';
+        }
+      });
+
+      if (page < total) {
+        html += '<a href="#" class="dest-pager__step" rel="next" data-page="' + (page + 1) + '">' +
+                  'Older <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>' +
+                '</a>';
+      } else {
+        html += '<span class="dest-pager__step dest-pager__step--disabled">' +
+                  'Older <i class="fa-solid fa-arrow-right" style="font-size:11px;"></i>' +
+                '</span>';
+      }
+      pagerEl.innerHTML = html;
+    }
+
+    // Single delegated click handler — survives re-renders without
+    // needing to re-bind after every pager update.
+    if (pagerEl) {
+      pagerEl.addEventListener('click', function (e) {
+        var t = e.target.closest('a[data-page]');
+        if (!t) return;
+        e.preventDefault();
+        var to = parseInt(t.dataset.page, 10);
+        if (!to || to === currentPage) return;
+        currentPage = to;
+        // applyFilters() bumps lastFilterToken to whatever the current
+        // state is, so re-running it here doesn't reset page back to 1.
+        // We just need to skip the auto-reset by NOT changing inputs.
+        var q = query, max = activeMax;
+        // Reuse applyFilters logic but keep currentPage. Cheapest way:
+        // bypass the token check by setting lastFilterToken first.
+        lastFilterToken = filterToken();
+        applyFilters();
+        // Scroll the grid back into view so the new page is visible
+        // without the user having to scroll up themselves.
+        var grid = document.getElementById('dest-grid');
+        if (grid) {
+          grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      });
+    }
+
+    function syncSearchInputs(from) {
+      var v = from.value || '';
+      if (search && from !== search) search.value = v;
+      if (mapSearch && from !== mapSearch) mapSearch.value = v;
+      query = v.trim().toLowerCase();
+    }
+    if (search) {
+      search.addEventListener('input', function () {
+        syncSearchInputs(search);
+        applyFilters();
+      });
+    }
+    if (mapSearch) {
+      mapSearch.addEventListener('input', function () {
+        syncSearchInputs(mapSearch);
+        applyFilters();
+      });
+    }
+    if (mapPanelToggle && mapPanel) {
+      mapPanelToggle.addEventListener('click', function () {
+        var collapsed = mapPanel.classList.toggle('is-collapsed');
+        mapPanelToggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+      });
+    }
+    aviosPills.forEach(function (p) {
+      p.addEventListener('click', function () {
+        if (p.disabled) return;
+        aviosPills.forEach(function (x) {
+          x.classList.remove('is-active');
+          x.setAttribute('aria-selected', 'false');
+        });
+        p.classList.add('is-active');
+        p.setAttribute('aria-selected', 'true');
+        activeMax = parseInt(p.dataset.max || '0', 10) || 0;
+        applyFilters();
+      });
+    });
+    cabinPills.forEach(function (p) {
+      p.addEventListener('click', function () {
+        if (p.disabled) return;
+        cabinPills.forEach(function (x) {
+          x.classList.remove('is-active');
+          x.setAttribute('aria-selected', 'false');
+        });
+        p.classList.add('is-active');
+        p.setAttribute('aria-selected', 'true');
+        activeCabin = p.dataset.cabin || 'any';
+        refreshAllCardsForCabin();
+        refreshMapForCabin();
+        applyFilters();
+      });
+    });
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (search) search.value = '';
+        if (mapSearch) mapSearch.value = '';
+        query = '';
+        activeMax = 0;
+        activeCabin = 'any';
+        [aviosPills, cabinPills].forEach(function (group) {
+          group.forEach(function (x) {
+            x.classList.remove('is-active');
+            x.setAttribute('aria-selected', 'false');
+          });
+          if (group[0]) {
+            group[0].classList.add('is-active');
+            group[0].setAttribute('aria-selected', 'true');
+          }
+        });
+        refreshAllCardsForCabin();
+        refreshMapForCabin();
+        applyFilters();
+      });
+    }
+
+    // ------------------------------------------------------------------
+    //  Map view
+    // ------------------------------------------------------------------
+    var mapEl = document.getElementById('dest-map');
+    var viewBtns = Array.prototype.slice.call(document.querySelectorAll('.dest-view__btn'));
+    var pager = document.querySelector('.dest-pager');
+
+    function escapeHtml(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // Markers, keyed by entry id so `applyMapFilters` can toggle them
+    // without iterating Leaflet's internal layer list.
+    var markersById = {};
+    var mapInstance = null;
+    var airportsData = null;
+    var leafletLoading = null;
+    var mapFitPending = false;
+
+    function loadLeafletScript() {
+      if (leafletLoading) return leafletLoading;
+      leafletLoading = new Promise(function (resolve, reject) {
+        if (window.L) return resolve(window.L);
+        var s = document.createElement('script');
+        s.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';
+        s.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+        s.crossOrigin = '';
+        s.async = true;
+        s.onload = function () { resolve(window.L); };
+        s.onerror = function () { reject(new Error('Failed to load Leaflet')); };
+        document.head.appendChild(s);
+      });
+      return leafletLoading;
+    }
+
+    function initMap() {
+      if (mapInstance || !mapEl || !mapData) return Promise.resolve(null);
+      var points;
+      try {
+        points = JSON.parse(mapData.textContent || '[]');
+      } catch (err) {
+        points = [];
+      }
+      if (!points.length) return Promise.resolve(null);
+
+      return Promise.all([
+        loadLeafletScript(),
+        fetch(mapData.dataset.airportsUrl || '/theme-assets/data/airports.json')
+          .then(function (r) { return r.json(); }),
+      ]).then(function (results) {
+        var L = results[0], airports = results[1];
+        airportsData = airports;
+
+        mapInstance = L.map(mapEl, {
+          zoomControl: true,
+          scrollWheelZoom: false, // avoids hijacking page scroll
+          worldCopyJump: true,
+        }).setView([35, 10], 3);
+
+        // Pinch-to-zoom and click-to-enable scroll wheel — gentler UX
+        // than "anywhere on the map captures the scroll".
+        mapInstance.on('click', function () { mapInstance.scrollWheelZoom.enable(); });
+        mapInstance.on('mouseout', function () { mapInstance.scrollWheelZoom.disable(); });
+
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          subdomains: 'abcd',
+          maxZoom: 11,
+          minZoom: 2,
+        }).addTo(mapInstance);
+
+        // Origin marker (LHR) — distinct dark-on-gold so it reads as
+        // "you are here" against the destination pins.
+        var origin = airports['LHR'];
+        if (origin) {
+          var originIcon = L.divIcon({
+            html: '<div class="dest-marker dest-marker--origin">LHR</div>',
+            className: '',
+            iconSize: [44, 22],
+            iconAnchor: [22, 22],
+          });
+          L.marker([origin.lat, origin.lng], { icon: originIcon, zIndexOffset: 1500 })
+            .bindTooltip('London Heathrow — your origin', { direction: 'top', offset: [0, -8] })
+            .addTo(mapInstance);
+        }
+
+        // Destination markers
+        var bounds = origin ? [[origin.lat, origin.lng]] : [];
+        points.forEach(function (p) {
+          var a = airports[p.iata];
+          if (!a) return;
+          bounds.push([a.lat, a.lng]);
+
+          // Initial render uses the overall ("any cabin") min. The
+          // marker's tier colour + popup are rebuilt by
+          // refreshMarkerForCabin() whenever the cabin pill changes.
+          var marker = L.marker([a.lat, a.lng], {
+            icon: makeMarkerIcon(p.iata, p.min_avios),
+          })
+          .bindPopup(makePopupHtml(p, a, p.min_avios), {
+            maxWidth: 240, minWidth: 240, autoPanPaddingTopLeft: [40, 80],
+          })
+          .bindTooltip(makeMarkerTooltip(p, p.min_avios),
+                       { direction: 'top', offset: [0, -8] })
+          .addTo(mapInstance);
+
+          markersById[p.id] = {
+            marker: marker,
+            airport: a,
+            point: p,
+            // Per-cabin min Avios — used by refreshMarkerForCabin() to
+            // recolour and re-popup the marker without touching the DOM
+            // unnecessarily.
+            cabinMin: p.min_avios_by_cabin || {},
+            anyMin: p.min_avios || 0,
+            // Current "live" min after any cabin switch; starts at the
+            // aggregate minimum.
+            currentMin: p.min_avios || 0,
+            available: true,
+            search: (p.title + ' ' + p.iata).toLowerCase(),
+          };
+        });
+
+        if (bounds.length > 1) {
+          mapInstance.fitBounds(bounds, { padding: [50, 50], maxZoom: 5 });
+        }
+
+        // Sync to whatever cabin the user already had selected before
+        // opening the map view — without this, switching to the map after
+        // picking "Business" would briefly show "any cabin" colours.
+        if (activeCabin !== 'any') refreshMapForCabin();
+        applyMapFilters();
+        updateMapMatchCount();
+        return mapInstance;
+      }).catch(function () {
+        if (mapEl) {
+          mapEl.innerHTML =
+            '<div style="display:grid;place-items:center;height:100%;color:#64748b;text-align:center;padding:24px;">' +
+              '<div><i class="fa-solid fa-triangle-exclamation" style="font-size:24px;color:#94a3b8;margin-bottom:8px;display:block;"></i>' +
+              'Couldn\'t load the map. Try again later or use the grid view.</div>' +
+            '</div>';
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------
+    //  Marker / popup builders. Kept as plain functions so the initial
+    //  render and the cabin-change refresh share exactly the same
+    //  output — eliminates the risk of the two paths drifting apart.
+    // -----------------------------------------------------------------
+    function makeMarkerIcon(iata, min) {
+      var rgb = tierRgb(min);
+      return L.divIcon({
+        html: '<div class="dest-marker" style="--tier:' + rgb + ';">' + escapeHtml(iata) + '</div>',
+        className: '',
+        iconSize: [44, 22],
+        iconAnchor: [22, 22],
+      });
+    }
+    function makePopupHtml(p, a, min) {
+      var rgb = tierRgb(min);
+      var priceHtml = min > 0
+        ? '<span class="dest-popup__price" style="--tier:' + rgb + ';">' +
+            Number(min).toLocaleString() + ' <small>Avios</small>' +
+          '</span>'
+        : '<span class="dest-popup__price" style="--tier:' + rgb + ';"><small>View fares</small></span>';
+      var imgHtml = p.thumb
+        ? '<img class="dest-popup__img" src="' + escapeHtml(p.thumb) + '" alt="' + escapeHtml(p.title) + '" loading="lazy">'
+        : '';
+      return '<div class="dest-popup">' +
+        imgHtml +
+        '<div class="dest-popup__body">' +
+          '<h3 class="dest-popup__title">' +
+            escapeHtml(p.title) +
+            (a && a.flag ? ' <small>' + a.flag + '</small>' : '') +
+          '</h3>' +
+          '<div class="dest-popup__route">LHR &rarr; ' + escapeHtml(p.iata) +
+            (a && a.city ? ' &middot; ' + escapeHtml(a.city) : '') +
+          '</div>' +
+          priceHtml +
+          '<a class="dest-popup__cta" style="--tier:' + rgb + ';" href="/destinations/' + escapeHtml(p.slug) + '">' +
+            'Read review <i class="fa-solid fa-arrow-right"></i>' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+    }
+    function makeMarkerTooltip(p, min) {
+      return p.title + (min > 0 ? ' — from ' + Number(min).toLocaleString() + ' Avios' : '');
+    }
+
+    // Refresh every marker for the currently-active cabin. Updates the
+    // tier colour, popup, and tooltip in-place. Visibility is then
+    // applied in applyMapFilters() — keeping concerns separate so
+    // search/threshold changes don't have to rebuild marker DOM.
+    function refreshMapForCabin() {
+      if (!mapInstance) return;
+      Object.keys(markersById).forEach(function (id) {
+        var m = markersById[id];
+        var min = (activeCabin === 'any')
+          ? m.anyMin
+          : (m.cabinMin[activeCabin] || 0);
+
+        m.available = (activeCabin === 'any') || (min > 0);
+        m.currentMin = min;
+
+        // Recolour the marker by swapping in a freshly-built divIcon.
+        // Mutating the existing icon's HTML in place is technically
+        // possible but Leaflet doesn't expose a clean API for that —
+        // setIcon() is the documented path.
+        m.marker.setIcon(makeMarkerIcon(m.point.iata, min));
+        m.marker.setPopupContent(makePopupHtml(m.point, m.airport, min));
+        var t = m.marker.getTooltip();
+        if (t) t.setContent(makeMarkerTooltip(m.point, min));
+      });
+    }
+
+    function applyMapFilters() {
+      if (!mapInstance) return;
+      var q = query, max = activeMax;
+      Object.keys(markersById).forEach(function (id) {
+        var m = markersById[id];
+        if (!m.available) {
+          if (mapInstance.hasLayer(m.marker)) mapInstance.removeLayer(m.marker);
+          return;
+        }
+        var min = m.currentMin || 0;
+        var matchesSearch = !q || m.search.indexOf(q) !== -1;
+        var matchesPrice = !max || (min > 0 && min <= max);
+        var show = matchesSearch && matchesPrice;
+        var has = mapInstance.hasLayer(m.marker);
+        if (show && !has) mapInstance.addLayer(m.marker);
+        else if (!show && has) mapInstance.removeLayer(m.marker);
+      });
+      updateMapMatchCount();
+      if (mapFitPending) fitMapToVisibleMarkers();
+    }
+
+    function fitMapToVisibleMarkers() {
+      if (!mapInstance || !airportsData) return;
+      var bounds = [];
+      var origin = airportsData['LHR'];
+      if (origin) bounds.push([origin.lat, origin.lng]);
+      Object.keys(markersById).forEach(function (id) {
+        var m = markersById[id];
+        if (!mapInstance.hasLayer(m.marker) || !m.airport) return;
+        bounds.push([m.airport.lat, m.airport.lng]);
+      });
+      if (bounds.length > 1) {
+        mapInstance.fitBounds(bounds, { padding: [56, 56], maxZoom: 6 });
+      }
+      mapFitPending = false;
+    }
+
+    function setView(view) {
+      var isMap = view === 'map';
+      viewBtns.forEach(function (b) {
+        var active = b.dataset.view === view;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      grid.classList.toggle('is-hidden', isMap);
+      if (explorer) {
+        explorer.classList.toggle('dest-explorer--map', isMap);
+        explorer.classList.toggle('dest-explorer--grid', !isMap);
+      }
+
+      // Pager visibility tracks the active view. Map mode shows every
+      // matching marker geographically, so paginating wouldn't make sense.
+      pagerMode = isMap ? 'map' : 'grid';
+      if (isMap) {
+        if (pagerEl) pagerEl.classList.add('is-hidden');
+        initMap().then(function () {
+          // Leaflet measures the container at init; if we revealed the
+          // container *after* init the tile layer can paint at 0×0.
+          // invalidateSize() is the documented fix.
+          if (mapInstance) {
+            window.requestAnimationFrame(function () { mapInstance.invalidateSize(); });
+          }
+        });
+      } else {
+        // Returning to grid — re-run filters so the page slice and pager
+        // reflect whatever filter state was left active in map view.
+        applyFilters();
+      }
+    }
+
+    viewBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setView(b.dataset.view); });
+    });
+
+    // Initial pass — paginate grid; when map is available, open map view
+    // and load all destination pins.
+    applyFilters();
+    if (mapWrap && mapData) {
+      setView('map');
+    }
+  })();
+  </script>
+{% endblock %}

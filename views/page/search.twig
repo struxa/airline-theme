@@ -1,0 +1,345 @@
+{% extends 'layouts/base.twig' %}
+
+{% set _site = settings.site_name|default('FL350') %}
+{% set _q = search_query|default('') %}
+{% set _q_raw = search_query_raw|default('') %}
+{% set _result = search_result|default({ hits: [], total: 0, page: 1, total_pages: 0 }) %}
+
+{% block title %}{% if _q != '' %}{{ _q|e }} — {% endif %}Search — {{ _site|e }}{% endblock %}
+{% block meta_description %}Search guides, destinations and articles on {{ _site|e }}.{% endblock %}
+
+{% block meta_extra %}
+  {{ parent() }}
+  <meta name="robots" content="noindex, follow" />
+{% endblock %}
+
+{% block canonical_href %}{{ site_url }}/search{% if _q != '' %}?q={{ _q|url_encode }}{% endif %}{% endblock %}
+
+{% block head_extra %}
+  {{ parent() }}
+  <style>
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .site-search-hero {
+      position: relative;
+      color: #fff;
+      padding: 56px 0 48px;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 88% -5%, rgba(245, 158, 11, .22) 0%, transparent 52%),
+        radial-gradient(ellipse at 8% 105%, rgba(110, 231, 183, .12) 0%, transparent 48%),
+        linear-gradient(125deg, #06172f 0%, #08254d 55%, #1557e8 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+    .site-search-hero::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      height: 8px;
+      background: repeating-linear-gradient(135deg,
+        rgba(255, 255, 255, .14) 0 12px,
+        rgba(255, 255, 255, 0) 12px 24px);
+      pointer-events: none;
+    }
+    .site-search-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: rgba(255, 255, 255, .92);
+      margin: 0 0 14px;
+    }
+    .site-search-eyebrow i { color: #fcd34d; font-size: 12px; }
+    .site-search-hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 4.5vw, 46px);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .site-search-hero p {
+      margin: 0;
+      max-width: 560px;
+      color: rgba(255, 255, 255, .85);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .site-search-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      max-width: 640px;
+    }
+    .site-search-form input[type="search"] {
+      flex: 1;
+      min-width: 200px;
+      padding: 14px 16px 14px 44px;
+      border: 1px solid rgba(255, 255, 255, .25);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .96);
+      color: var(--text);
+      font: inherit;
+      font-size: 16px;
+      box-shadow: 0 8px 24px rgba(7, 22, 45, .15);
+    }
+    .site-search-form input:focus {
+      outline: 2px solid #fcd34d;
+      outline-offset: 2px;
+    }
+    .site-search-field {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .site-search-field i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #64748b;
+      pointer-events: none;
+    }
+    .site-search-form .btn-primary {
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .site-search-main {
+      padding: 36px 0 64px;
+      background: linear-gradient(180deg, var(--soft) 0%, #fff 180px);
+    }
+    .site-search-status {
+      margin: 0 0 20px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .site-search-status strong { color: var(--text); }
+    .site-search-hint {
+      margin: 0 0 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .site-search-results {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .site-search-hit {
+      display: block;
+      padding: 20px 22px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+    .site-search-hit:hover {
+      border-color: rgba(21, 87, 232, .35);
+      box-shadow: 0 14px 32px rgba(7, 29, 58, .1);
+      transform: translateY(-2px);
+    }
+    .site-search-hit__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .site-search-hit__title {
+      margin: 0;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+    .site-search-hit:hover .site-search-hit__title { color: var(--blue); }
+    .site-search-hit__type {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--soft);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .site-search-hit__snippet {
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .site-search-hit__url {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .site-search-pager {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 28px;
+      align-items: center;
+    }
+    .site-search-pager a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .site-search-pager a:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+    .site-search-empty {
+      text-align: center;
+      padding: 48px 24px;
+      background: #fff;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .site-search-empty i {
+      font-size: 28px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+    .site-search-empty h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: var(--text);
+    }
+    .site-search-empty p { margin: 0; font-size: 15px; }
+  </style>
+{% endblock %}
+
+{% block body %}
+<section class="site-search-hero">
+  <div class="container">
+    <p class="site-search-eyebrow">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      Site search
+    </p>
+    <h1>{% if _q != '' %}Results{% else %}Search{% endif %}</h1>
+    <p>Find guides, destination reviews, and other published content across {{ _site|e }}.</p>
+
+    <form class="site-search-form" action="{{ url_for('public.search') }}" method="get" role="search">
+      <div class="site-search-field">
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <label for="site-search-q" class="sr-only">Search query</label>
+        <input
+          type="search"
+          name="q"
+          id="site-search-q"
+          value="{{ _q_raw|e('html_attr') }}"
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+          minlength="{{ search_min_length }}"
+          maxlength="{{ search_max_length }}"
+          placeholder="e.g. Colombia, Avios calculator, British Airways…"
+        />
+      </div>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+  </div>
+</section>
+
+<main class="site-search-main" id="main-content">
+  <div class="container">
+    {% if search_too_short|default(false) %}
+      <p class="site-search-hint">Enter at least {{ search_min_length }} characters to search.</p>
+    {% endif %}
+
+    {% if _q != '' and not search_too_short|default(false) %}
+      <p class="site-search-status">
+        {% if _result.total == 0 %}
+          No results for <strong>{{ _q|e }}</strong>.
+        {% else %}
+          <strong>{{ _result.total|number_format }}</strong> result{{ _result.total == 1 ? '' : 's' }} for <strong>{{ _q|e }}</strong>
+          {% if _result.total_pages > 1 %} · Page {{ _result.page }} of {{ _result.total_pages }}{% endif %}
+        {% endif %}
+      </p>
+    {% endif %}
+
+    {% if _result.hits is not empty %}
+      <ol class="site-search-results">
+        {% for hit in _result.hits %}
+          <li>
+            <a class="site-search-hit" href="{{ hit.url|e('html_attr') }}">
+              <div class="site-search-hit__head">
+                <h2 class="site-search-hit__title">{{ hit.title|e }}</h2>
+                <span class="site-search-hit__type">{{ hit.type_name|e }}</span>
+              </div>
+              {% if hit.snippet != '' %}
+                <p class="site-search-hit__snippet">{{ hit.snippet|e }}</p>
+              {% endif %}
+              <span class="site-search-hit__url">{{ hit.url|e }}</span>
+            </a>
+          </li>
+        {% endfor %}
+      </ol>
+
+      {% if _result.total_pages > 1 %}
+        <nav class="site-search-pager" aria-label="Search results pagination">
+          {% if _result.page > 1 %}
+            <a href="?q={{ _q|url_encode }}&page={{ _result.page - 1 }}">
+              <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Previous
+            </a>
+          {% endif %}
+          {% if _result.page < _result.total_pages %}
+            <a href="?q={{ _q|url_encode }}&page={{ _result.page + 1 }}">
+              Next <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    {% elseif _q != '' and not search_too_short|default(false) and _result.total == 0 %}
+      <div class="site-search-empty">
+        <i class="fa-solid fa-plane-circle-exclamation" aria-hidden="true"></i>
+        <h2>No matches</h2>
+        <p>Try different keywords, or browse <a href="/guides" class="link">guides</a> and <a href="/destinations" class="link">destinations</a>.</p>
+      </div>
+    {% elseif _q == '' %}
+      <div class="site-search-empty">
+        <i class="fa-solid fa-compass" aria-hidden="true"></i>
+        <h2>What are you looking for?</h2>
+        <p>Search Avios guides, destination reviews, and site pages from the box above.</p>
+      </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

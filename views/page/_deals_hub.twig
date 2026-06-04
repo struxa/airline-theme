@@ -1,0 +1,144 @@
+{# Deals hub — /p/deals. Off-peak picks for the next 14 days + live Avios fares. #}
+
+{% set _calendar = bap_days_range(0, 14) %}
+{% set _off_days = _calendar|filter(d => d.season == 'Off-peak') %}
+{% set _off_count = avios_off_peak_days_ahead(14) %}
+{% set _off_peak_deals_all = avios_off_peak_deals(9, 14) %}
+
+<section class="deals-hub-hero">
+  <div class="container">
+    <p class="deals-hub-crumbs">
+      <a href="{{ site_url }}/">Home</a>
+      <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+      <span>Deals</span>
+    </p>
+    <p class="deals-hub-eyebrow">
+      <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+      Off-peak window
+    </p>
+    <h1>{{ cms_page.title|default('Latest Avios deals')|e }}</h1>
+    <p class="deals-hub-hero__lede">
+      Book while BA’s calendar is in an <strong>off-peak</strong> window and the same reward seat costs fewer Avios.
+      These routes are especially good value for departures in the <strong>next two weeks</strong>.
+    </p>
+    <div class="deals-hub-hero__stats" role="list">
+      <div class="deals-hub-hero__stat" role="listitem">
+        <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+        <div>
+          <span class="deals-hub-hero__stat-num">{{ _off_count }}</span>
+          <span class="deals-hub-hero__stat-label">Off-peak days (14d)</span>
+        </div>
+      </div>
+      <div class="deals-hub-hero__stat" role="listitem">
+        <i class="fa-solid fa-plane" aria-hidden="true"></i>
+        <div>
+          <span class="deals-hub-hero__stat-num">{{ _off_peak_deals_all|length }}</span>
+          <span class="deals-hub-hero__stat-label">Routes picked</span>
+        </div>
+      </div>
+      <div class="deals-hub-hero__stat" role="listitem">
+        <i class="fa-solid fa-calculator" aria-hidden="true"></i>
+        <div>
+          <span class="deals-hub-hero__stat-num">Live</span>
+          <span class="deals-hub-hero__stat-label">Avios fares</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="deals-hub-main" id="main-content">
+  <div class="container">
+    {% if _calendar|length > 0 %}
+      <section class="deals-hub-calendar card" aria-labelledby="deals-hub-cal-title">
+        <div class="deals-hub-section__head">
+          <h2 id="deals-hub-cal-title">BA calendar — next 14 days</h2>
+          <p>
+            <span class="deals-hub-cal-legend deals-hub-cal-legend--off">Off-peak</span>
+            <span class="deals-hub-cal-legend deals-hub-cal-legend--peak">Peak</span>
+            <a class="link" href="/british-airways-peak-and-off-peak-days">Full year calendar →</a>
+          </p>
+        </div>
+        <div class="deals-hub-cal-strip" role="list">
+          {% for d in _calendar %}
+            {% set _is_off = d.season == 'Off-peak' %}
+            <div class="deals-hub-cal-day deals-hub-cal-day--{{ _is_off ? 'off' : 'peak' }}" role="listitem"
+                 title="{{ d.date|date('l j M') }} — {{ d.season|e }}">
+              <span class="deals-hub-cal-day__dow">{{ d.day_name|slice(0, 3) }}</span>
+              <span class="deals-hub-cal-day__num">{{ d.date|date('j') }}</span>
+              <span class="deals-hub-cal-day__mon">{{ d.date|date('M') }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <p class="deals-hub-cal-note">
+          {% if _off_count > 0 %}
+            <strong>{{ _off_count }} off-peak day{{ _off_count == 1 ? '' : 's' }}</strong> in this window — aim to depart on green dates for the lowest Avios price.
+          {% else %}
+            Every day in this window is peak on the BA calendar. Check the <a href="/british-airways-peak-and-off-peak-days">full calendar</a> for the next off-peak block.
+          {% endif %}
+        </p>
+      </section>
+    {% endif %}
+
+    <section class="deals-hub-section" aria-labelledby="deals-hub-picks-title">
+      <div class="deals-hub-section__head">
+        <h2 id="deals-hub-picks-title">Off-peak picks for the next two weeks</h2>
+        <p>Business Class from London Heathrow — off-peak Avios + taxes. Short hops and long haul.</p>
+      </div>
+
+      <div class="deals-hub-grid">
+        {% for deal in _off_peak_deals_all %}
+          <article class="deals-hub-card deals-hub-card--{{ deal.haul }}">
+            <div class="deals-hub-card__top">
+              <span class="deals-hub-card__haul">{{ deal.haul == 'short' ? 'Short haul' : (deal.haul == 'medium' ? 'Medium haul' : 'Long haul') }}</span>
+              <span class="deals-hub-card__badge">Off-peak</span>
+            </div>
+            <div class="deals-hub-card__route" aria-label="London Heathrow to {{ deal.destination|e('html_attr') }}">
+              <span class="deals-hub-card__iata">LHR</span>
+              <i class="fa-solid fa-plane" aria-hidden="true"></i>
+              <span class="deals-hub-card__iata">{{ deal.iata|e }}</span>
+            </div>
+            <h3 class="deals-hub-card__dest">{{ deal.destination|e }}</h3>
+            <p class="deals-hub-card__tag">{{ deal.tag|e }} · Business Class</p>
+            <div class="deals-hub-card__price">
+              <strong>{{ deal.avios|number_format }}</strong>
+              <span>Avios</span>
+              {% if deal.gbp is not null %}
+                <span class="deals-hub-card__tax">+ £{{ deal.gbp|number_format(2, '.', ',') }} taxes</span>
+              {% endif %}
+            </div>
+            <p class="deals-hub-card__hint">Depart on an off-peak date in the calendar above to secure this fare.</p>
+            <a class="deals-hub-card__cta" href="{{ deal.href|e('html_attr') }}"
+               {% if deal.href starts with '/tools/' %}
+               data-hma-prefill="1"
+               data-hma-iata="{{ deal.iata|e('html_attr') }}"
+               data-hma-cabin="Business"
+               data-hma-season="Off-peak"
+               data-hma-destination="{{ deal.destination|e('html_attr') }}"
+               {% endif %}>
+              {% if deal.href starts with '/destinations/' %}Read review{% else %}Check this route{% endif %}
+              <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </a>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="deals-hub-cta card" aria-label="More">
+      <div class="deals-hub-cta__inner">
+        <div>
+          <h2>Plan around the calendar</h2>
+          <p>Shift your departure by a day or two into an off-peak window — the same seat can cost thousands fewer Avios.</p>
+        </div>
+        <div class="deals-hub-cta__actions">
+          <a class="btn btn-primary" href="/british-airways-peak-and-off-peak-days">Peak &amp; off-peak calendar</a>
+          <a class="btn" href="/tools/how-many-avios">All destinations</a>
+        </div>
+      </div>
+    </section>
+
+    <article class="card deals-hub-comments">
+      {% include 'partials/comments_widget.twig' ignore missing %}
+    </article>
+  </div>
+</main>

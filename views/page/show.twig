@@ -1,0 +1,153 @@
+{% extends 'layouts/base.twig' %}
+
+{% set _site = settings.site_name|default('FL350') %}
+{% set _og_title = cms_page.seoTitle|default('')|trim != '' ? cms_page.seoTitle : cms_page.title %}
+
+{% block title %}{{ cms_page.metaTitle(_site)|e }}{% endblock %}
+{% block meta_description %}{{ cms_page.metaDescription()|e }}{% endblock %}
+
+{% block meta_extra %}
+  {{ parent() }}
+  {% if cms_page_preview|default(false) %}
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+  {% endif %}
+  {% if cms_page_featured_url|default('')|trim != '' %}
+    <meta property="og:image" content="{{ site_url }}{{ cms_page_featured_url|e('html_attr') }}" />
+    <meta name="twitter:image" content="{{ site_url }}{{ cms_page_featured_url|e('html_attr') }}" />
+  {% endif %}
+  {% if cms_page.tags is not empty %}
+    <meta name="keywords" content="{{ cms_page.tags|join(', ')|e('html_attr') }}" />
+  {% endif %}
+{% endblock %}
+
+{% block canonical_href %}{% if cms_page_public_home|default(false) %}{{ site_url }}/{% else %}{{ site_url }}/p/{{ cms_page.slug }}{% endif %}{% endblock %}
+
+{% block og_title %}{{ _og_title|e }}{% endblock %}
+{% block og_description %}{{ cms_page.metaDescription()|e }}{% endblock %}
+{% block twitter_title %}{{ _og_title|e }}{% endblock %}
+{% block twitter_description %}{{ cms_page.metaDescription()|e }}{% endblock %}
+
+{% block head_extra %}
+  {% if cms_page_preview|default(false) %}
+    <meta name="referrer" content="no-referrer" />
+  {% endif %}
+  <style>
+    /* Page-show specific tweaks, scoped to .av-page so they cannot leak. */
+    .av-page-hero {
+      background: linear-gradient(120deg, #06172f 0%, #08254d 60%, #1557e8 100%);
+      color: #fff;
+      padding: 56px 0 64px;
+      border-bottom: 1px solid var(--border);
+    }
+    .av-page-hero .eyebrow {
+      margin: 0 0 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .72);
+    }
+    .av-page-hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(36px, 5vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    .av-page-hero .av-tags {
+      list-style: none;
+      padding: 0;
+      margin: 18px 0 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .av-page-hero .av-tag {
+      background: rgba(255, 255, 255, .14);
+      color: #fff;
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .av-page-body {
+      margin: -32px 0 40px;
+      position: relative;
+    }
+    .av-page-body .card {
+      padding: clamp(20px, 4vw, 40px);
+    }
+    .av-prose h2 { font-size: 24px; letter-spacing: -0.02em; margin: 28px 0 12px; }
+    .av-prose h3 { font-size: 18px; margin: 22px 0 10px; }
+    .av-prose p { color: var(--muted); line-height: 1.7; font-size: 16px; margin: 0 0 14px; }
+    .av-prose ul, .av-prose ol { color: var(--muted); line-height: 1.7; font-size: 16px; padding-left: 22px; }
+    .av-prose li { margin: 4px 0; }
+    .av-prose a { color: var(--blue); font-weight: 700; }
+    .av-prose strong { color: var(--text); }
+    .av-prose img { max-width: 100%; height: auto; border-radius: 12px; }
+    .av-page-featured {
+      margin: 18px 0 26px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .av-page-featured img { display: block; width: 100%; height: auto; }
+    .cms-preview-banner {
+      background: var(--orange);
+      color: #1a0d00;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+      font-weight: 700;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+{% if cms_page.slug == 'tools' %}
+  {% include 'page/_tools_hub.twig' %}
+{% elseif cms_page.slug == 'deals' %}
+  {% include 'page/_deals_hub.twig' %}
+{% else %}
+<section class="av-page-hero">
+  <div class="container">
+    {% if not cms_page_public_home|default(false) %}
+      <p class="eyebrow">Page</p>
+    {% endif %}
+    <h1>{{ cms_page.title|e }}</h1>
+    {% if cms_page.tags is not empty %}
+      <ul class="av-tags" aria-label="Tags">
+        {% for tag in cms_page.tags %}
+          <li><span class="av-tag">{{ tag|replace({'-': ' '})|title|e }}</span></li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</section>
+
+<main class="container av-page-body" id="main-content">
+  <article class="card">
+    {% if cms_page_preview|default(false) %}
+      <div class="cms-preview-banner" role="status">
+        <strong>Private preview</strong> — not saved, not public. Only visible while you are signed in as staff.
+      </div>
+    {% endif %}
+
+    {% if cms_page_featured_url|default('')|trim != '' %}
+      <figure class="av-page-featured">
+        <img src="{{ cms_page_featured_url|e('html_attr') }}" alt="" loading="eager" decoding="async" />
+      </figure>
+    {% endif %}
+
+    {% if cms_page_has_sections|default(false) and cms_page_sections_html|default('')|trim != '' %}
+      <div class="av-prose" data-strux-sections>{{ cms_page_sections_html|raw }}</div>
+    {% endif %}
+
+    {% if cms_page.content|trim != '' %}
+      <div class="av-prose">{{ cms_page.content|raw }}</div>
+    {% endif %}
+
+    {% include 'partials/comments_widget.twig' ignore missing %}
+  </article>
+</main>
+{% endif %}
+{% endblock %}

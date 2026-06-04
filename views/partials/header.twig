@@ -1,0 +1,159 @@
+{% set _site_name = settings.site_name|default('FL350') %}
+{% set _tagline = theme_settings.brand_tagline|default('Smarter Avios. Better journeys.') %}
+{% set _topbar_deal = avios_off_peak_long_haul(14) %}
+{% set _live_deal = _topbar_deal ? _topbar_deal.topbar_line : theme_settings.live_deal_text|default('') %}
+{% set _live_deal_href = _topbar_deal ? _topbar_deal.href : '/destinations' %}
+{% set _live_deal_badge = _topbar_deal ? 'OFF-PEAK' : 'LIVE DEAL' %}
+
+{# Pick the friendliest version of the user's name available. Falls back
+   to the part before the "@" in their email if the explicit username
+   wasn't set, then to "Account" as the absolute last resort. #}
+{% set _is_logged_in = logged_in|default(false) %}
+{% set _display_name = user_username|default('')|trim %}
+{% if _display_name == '' and user_email|default('') matches '/@/' %}
+  {% set _display_name = user_email|split('@')|first %}
+{% endif %}
+{% if _display_name == '' %}{% set _display_name = 'Account' %}{% endif %}
+{% set _profile_href = cms_user_id|default(0) > 0 ? ('/forum/user/' ~ cms_user_id) : '/forum' %}
+
+<div class="topbar">
+  <div class="container">
+    {% if _live_deal|trim != '' %}
+      <div class="deal-pill">
+        <span>{{ _live_deal_badge|e }}</span> {{ _live_deal|e }}
+        <a class="link" href="{{ _live_deal_href|e('html_attr') }}">View deal →</a>
+      </div>
+    {% endif %}
+    <div class="top-links">
+      {% if _is_logged_in %}
+        <div class="top-user" data-user-menu>
+          <button type="button" class="top-user-trigger" aria-haspopup="menu" aria-expanded="false">
+            <span class="top-user-avatar" aria-hidden="true">
+              {{ _display_name|slice(0, 1)|upper|e }}
+            </span>
+            <span class="top-user-name">{{ _display_name|e }}</span>
+            <span class="top-user-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="top-user-menu" role="menu">
+            <a class="top-user-menu-item" role="menuitem" href="{{ _profile_href|e('html_attr') }}">
+              <i class="fa-solid fa-user" aria-hidden="true"></i> My profile
+            </a>
+            <a class="top-user-menu-item" role="menuitem" href="{{ site_url }}/forum">
+              <i class="fa-solid fa-comments" aria-hidden="true"></i> Forum
+            </a>
+            {# CMS staff: shortcut into /admin. is_cms_admin() is registered by
+               the avios-theme-helpers plugin and gracefully returns false when
+               the viewer is anonymous or doesn't have the access_admin
+               permission. We can't use `is defined` here — Twig's `is defined`
+               test only works on context variables, not registered functions,
+               so it would always short-circuit to false and hide the link. #}
+            {% if is_cms_admin() %}
+              <a class="top-user-menu-item top-user-menu-item--admin" role="menuitem" href="{{ site_url }}/admin">
+                <i class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></i> Admin
+              </a>
+            {% endif %}
+            <span class="top-user-menu-sep" aria-hidden="true"></span>
+            <a class="top-user-menu-item top-user-menu-item--quiet" role="menuitem" href="{{ site_url }}/logout">
+              <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i> Log out
+            </a>
+          </div>
+        </div>
+      {% else %}
+        <a href="{{ site_url }}/login">Log in</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<header class="navbar">
+  <div class="container nav-inner">
+    <a class="brand" href="{{ site_url }}/">
+      <div class="logo">
+        <img src="{{ theme_asset('images/fl350-logo.png') }}" alt="{{ _site_name|e('html_attr') }} logo" width="56" height="55" />
+      </div>
+      <div>
+        <h1>{{ _site_name|e }}</h1>
+        <p>{{ _tagline|e }}</p>
+      </div>
+    </a>
+    {# Build a `parent_slug → [children]` map from items whose css_class is
+       `submenu-of-{parent-slug}`. The slug is the parent menu item's label,
+       lowercased with spaces / ampersands normalised — so an editor can set a
+       sub-item's css_class to e.g. `submenu-of-tools` to nest it under the
+       top-level "Tools" link without any schema changes. #}
+    {% set _menu = header_menu|default([]) %}
+    {% set _children = {} %}
+    {% for item in _menu %}
+      {% set _cls = item.css_class|default('')|trim %}
+      {% if _cls starts with 'submenu-of-' %}
+        {% set _parent_key = _cls|slice(11)|lower %}
+        {% set _existing = _children[_parent_key]|default([]) %}
+        {% set _children = _children|merge({ (_parent_key): _existing|merge([item]) }) %}
+      {% endif %}
+    {% endfor %}
+
+    <nav class="nav-menu" aria-label="Primary">
+      {% for item in _menu %}
+        {% set _cls = item.css_class|default('')|trim %}
+        {% if _cls starts with 'submenu-of-' %}
+          {# Already grouped under its parent below; skip in the flat list. #}
+        {% else %}
+          {% set _slug = item.label|lower|replace({' ': '-', '&': 'and', '/': '-'}) %}
+          {% set _kids = _children[_slug]|default([]) %}
+
+          {% if _kids|length > 0 %}
+            <div class="nav-item nav-item--has-menu">
+              <a
+                class="nav-link {% if item.is_active|default(false) %}active{% endif %}"
+                href="{{ item.href|e('html_attr') }}"
+                {% if item.target == '_blank' %}target="_blank"{% endif %}
+                {%- if item.anchor_rel|default('')|trim != '' %} rel="{{ item.anchor_rel|e('html_attr') }}"{% endif %}
+                {%- if item.is_active|default(false) %} aria-current="page"{% endif %}
+                aria-haspopup="true"
+              >{{ item.label|e }} <span class="nav-caret" aria-hidden="true">▾</span></a>
+              <div class="nav-submenu" role="menu">
+                {% for k in _kids %}
+                  <a
+                    class="nav-submenu__item"
+                    role="menuitem"
+                    href="{{ k.href|e('html_attr') }}"
+                    {% if k.target == '_blank' %}target="_blank"{% endif %}
+                  >{{ k.label|e }}</a>
+                {% endfor %}
+              </div>
+            </div>
+          {% else %}
+            <a
+              class="nav-link {% if item.is_active|default(false) %}active{% endif %}"
+              href="{{ item.href|e('html_attr') }}"
+              {% if item.target == '_blank' %}target="_blank"{% endif %}
+              {%- if item.anchor_rel|default('')|trim != '' %} rel="{{ item.anchor_rel|e('html_attr') }}"{% endif %}
+              {%- if item.is_active|default(false) %} aria-current="page"{% endif %}
+            >{{ item.label|e }}</a>
+          {% endif %}
+        {% endif %}
+      {% else %}
+        <a class="nav-link active" href="{{ site_url }}/">Home</a>
+      {% endfor %}
+    </nav>
+    <div class="nav-actions">
+      <button
+        class="search"
+        type="button"
+        id="header-search-trigger"
+        aria-label="Search"
+        aria-expanded="false"
+        aria-haspopup="dialog"
+        aria-controls="header-search-dialog"
+      >
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      </button>
+      {% if not _is_logged_in %}
+        <a class="btn btn-join" href="{{ site_url }}/register">
+          <i class="fa-solid fa-user-plus" aria-hidden="true"></i>
+          <span>Join free</span>
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</header>

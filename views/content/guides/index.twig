@@ -1,0 +1,509 @@
+{% extends 'layouts/base.twig' %}
+
+{# Public landing page for the "guides" content type. The route is wired by
+   the core CMS (routes/public_content_index.php) so this template just renders
+   whatever it hands us: `index_entries` (a list of cards), `index_page`,
+   `index_total_pages`, `index_pager_items`, `content_index_title`, etc.
+   We deliberately keep the layout typography-led — guides are reading
+   experiences, not catalogue products. #}
+
+{% set _site = settings.site_name|default('FL350') %}
+{% set _title = content_index_title|default('Guides') %}
+
+{% block title %}{{ _title|e }} — {{ _site|e }}{% endblock %}
+{% block meta_description %}In-depth Avios and travel guides covering earning, redeeming, status, cards and trip-planning tips, written for UK collectors.{% endblock %}
+{% block og_title %}{{ _title|e }} · {{ _site|e }}{% endblock %}
+{% block og_description %}In-depth Avios and travel guides covering earning, redeeming, status, cards and trip-planning tips, written for UK collectors.{% endblock %}
+
+{% block head_extra %}
+  {{ parent() }}
+  <style>
+    /* Guides index — long-form archive page. Uses the site CSS
+       variables (--text, --muted, --blue, --border, --soft) so colours
+       stay in lockstep with the rest of the theme. Layout is
+       magazine-style: a featured lead card at the top spans full
+       width, then a 3-column grid of secondary cards below. */
+
+    /* ── Hero ── */
+    .guides-hero {
+      position: relative;
+      color: #fff;
+      padding: 64px 0 56px;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 80% -10%, rgba(245, 158, 11, .22) 0%, transparent 55%),
+        radial-gradient(ellipse at 5% 110%, rgba(110, 231, 183, .15) 0%, transparent 50%),
+        linear-gradient(120deg, #06172f 0%, #08254d 60%, var(--blue) 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, .06);
+    }
+    .guides-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, .9), transparent 80%);
+      z-index: -1;
+    }
+    .guides-hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: #fcd34d;
+      margin: 0 0 14px;
+    }
+    .guides-hero h1 {
+      font-size: clamp(30px, 4.5vw, 46px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      margin: 0 0 14px;
+    }
+    .guides-hero-lede {
+      max-width: 680px;
+      color: rgba(255, 255, 255, .78);
+      font-size: 17px;
+      line-height: 1.55;
+      margin: 0;
+    }
+    /* Meta row: total count + (optional) latest-updated stamp. Sits
+       below the lede in a flex strip with subtle dividers. */
+    .guides-hero-meta {
+      display: flex; flex-wrap: wrap; align-items: center;
+      gap: 12px 22px;
+      margin-top: 22px;
+      font-size: 13px; font-weight: 600;
+      color: rgba(255, 255, 255, .72);
+    }
+    .guides-hero-meta span {
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .guides-hero-meta i { color: #fcd34d; font-size: 12px; }
+    .guides-hero-meta strong { color: #fff; font-weight: 700; }
+
+    /* Container & grid scaffolding. Page-wide max-width matches the
+       homepage's 1180px (via the global `.container` rule) but we
+       inline it here so we don't depend on body-level utilities. */
+    .guides-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .guides-body {
+      margin: 40px auto 32px;
+    }
+
+    /* ── Featured lead card ── Magazine-cover style: full-bleed image
+       fills the card, title/eyebrow/meta overlay at the bottom with a
+       dark gradient for readability. Much more dramatic than the old
+       two-column white card and gives the archive page real editorial
+       presence. */
+    .guide-feature {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: 20px;
+      text-decoration: none;
+      color: #fff;
+      margin-bottom: 36px;
+      aspect-ratio: 16 / 9;
+      box-shadow: 0 20px 50px -20px rgba(7, 29, 58, .35);
+      isolation: isolate;
+      background: linear-gradient(135deg, #06172f, var(--blue));
+    }
+    @media (max-width: 640px) {
+      .guide-feature { aspect-ratio: 4 / 5; }
+    }
+    .guide-feature-media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+    .guide-feature-media img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .6s cubic-bezier(.2, .6, .2, 1);
+    }
+    .guide-feature:hover .guide-feature-media img { transform: scale(1.04); }
+    /* Bottom-half gradient for text legibility. Sits between the
+       image and the text via z-index. */
+    .guide-feature::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg,
+        rgba(7, 29, 58, 0) 0%,
+        rgba(7, 29, 58, 0) 35%,
+        rgba(7, 29, 58, .35) 55%,
+        rgba(7, 29, 58, .92) 100%);
+      z-index: 1;
+    }
+    .guide-feature-body {
+      position: absolute;
+      inset: auto 0 0 0;
+      z-index: 2;
+      padding: 28px 28px 26px;
+      display: flex; flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 720px) {
+      .guide-feature-body { padding: 36px 40px 32px; }
+    }
+    .guide-feature-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      align-self: flex-start;
+      padding: 5px 12px 5px 10px;
+      background: rgba(252, 211, 77, .18);
+      border: 1px solid rgba(252, 211, 77, .35);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: .14em; text-transform: uppercase;
+      color: #fcd34d;
+      margin: 0 0 4px;
+    }
+    .guide-feature-eyebrow i { font-size: 10px; }
+    .guide-feature-title {
+      margin: 0;
+      font-size: clamp(22px, 3.4vw, 36px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, .35);
+      max-width: 760px;
+    }
+    .guide-feature-excerpt {
+      margin: 0;
+      max-width: 620px;
+      font-size: 15.5px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, .82);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, .3);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .guide-feature-meta {
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
+      margin-top: 4px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, .82);
+    }
+    .guide-feature-meta span {
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .guide-feature-meta i { color: #fcd34d; font-size: 12px; }
+    .guide-feature-meta strong { color: #fff; font-weight: 700; }
+    .guide-feature-cta {
+      display: inline-flex; align-items: center; gap: 8px;
+      margin-top: 8px;
+      font-size: 14px; font-weight: 800;
+      color: #fff;
+    }
+    .guide-feature-cta i {
+      transition: transform .2s ease;
+      font-size: 12px;
+    }
+    .guide-feature:hover .guide-feature-cta i { transform: translateX(4px); }
+
+    /* ── Secondary grid ── 3 columns on desktop, 2 on tablet, 1 on
+       phone. Cards use the same border/radius palette as the rest of
+       the site so they read as a family. */
+    .guides-grid {
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 640px) { .guides-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 980px) { .guides-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .guide-card {
+      display: flex; flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(7, 29, 58, .03);
+      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+    .guide-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -16px rgba(7, 29, 58, .18);
+      border-color: #c7d2fe;
+    }
+    .guide-card-media {
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      position: relative;
+      background: var(--soft);
+    }
+    .guide-card-media img {
+      display: block; width: 100%; height: 100%;
+      object-fit: cover;
+      transition: transform .35s ease;
+    }
+    .guide-card:hover .guide-card-media img { transform: scale(1.04); }
+    /* SVG placeholder uses `object-fit: contain` so the logo wordmark
+       isn't cropped; the deeper blue background fills the letterbox. */
+    .guide-card-media img.is-placeholder {
+      object-fit: contain;
+      background: linear-gradient(135deg, #06172f 0%, var(--blue) 100%);
+      padding: 18%;
+    }
+    .guide-card-body {
+      padding: 18px 18px 20px;
+      display: flex; flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .guide-card-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 11px; font-weight: 800;
+      letter-spacing: .12em; text-transform: uppercase;
+      color: var(--blue);
+      margin: 0 0 2px;
+    }
+    .guide-card-eyebrow i { font-size: 10px; }
+    .guide-card-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -.012em;
+      line-height: 1.3;
+      margin: 0 0 4px;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .guide-card-excerpt {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--muted);
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .guide-card-meta {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+      border-top: 1px dashed #e5edf7;
+    }
+    .guide-card-meta i { color: var(--blue); font-size: 11px; margin-right: 4px; }
+
+    /* ── Empty state ── */
+    .guides-empty {
+      max-width: 720px;
+      margin: 60px auto;
+      padding: 40px 24px;
+      text-align: center;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 14px;
+      color: var(--muted);
+    }
+    .guides-empty h2 { margin: 0 0 8px; color: var(--text); font-size: 22px; }
+
+    /* ── Pager ── Pulls colours from CSS variables so it matches the
+       rest of the site's buttons and borders. */
+    .guides-pager {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex-wrap: wrap;
+      margin: 24px auto 64px;
+      padding: 0 20px;
+    }
+    .guides-pager a,
+    .guides-pager span {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 40px; height: 40px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      transition: border-color .15s ease, color .15s ease, background .15s ease;
+    }
+    .guides-pager a:hover { border-color: var(--blue); color: var(--blue); }
+    .guides-pager .is-current {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .guides-pager .is-gap {
+      border: none; background: transparent; color: #94a3b8;
+      min-width: 24px; padding: 0 4px;
+    }
+  </style>
+{% endblock %}
+
+{% block body %}
+
+  {# Compute the freshest published date for the hero meta strip. The
+     index payload comes sorted by published_at DESC, so the first
+     entry on page 1 carries the "most recently updated" stamp. We
+     only show this on page 1 so deep pagination doesn't show stale
+     dates. Note: card.row is the raw DB row, so the key is the column
+     name `published_at` (string), not the PHP entity property. #}
+  {% set _latest_date = null %}
+  {% if index_page|default(1) == 1 and index_entries|default([])|length > 0 %}
+    {% set _latest_date = index_entries|first.row.published_at %}
+  {% endif %}
+
+  <header class="guides-hero">
+    <div class="guides-shell">
+      <p class="guides-hero-eyebrow">
+        <i class="fa-solid fa-book-open-reader" aria-hidden="true"></i>
+        FL350 Editorial
+      </p>
+      <h1>{{ _title|e }}</h1>
+      <p class="guides-hero-lede">
+        Long-form guides on earning Avios, redeeming for premium cabins,
+        choosing the right card and getting the most from every trip.
+      </p>
+      {% if index_total|default(0) > 0 %}
+        <div class="guides-hero-meta">
+          <span>
+            <i class="fa-solid fa-newspaper" aria-hidden="true"></i>
+            <strong>{{ index_total }}</strong>&nbsp;{{ index_total == 1 ? 'guide' : 'guides' }} published
+          </span>
+          {% if _latest_date %}
+            <span>
+              <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+              Latest update <strong>{{ _latest_date|date('j M Y') }}</strong>
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if index_entries|default([])|length == 0 %}
+    <div class="guides-empty">
+      <h2>No guides yet</h2>
+      <p>Run the Guides Importer to populate this section from your TSV export.</p>
+    </div>
+  {% else %}
+    {# Page 1 gets a featured lead card pulled out at the top of the
+       grid; subsequent pages just render the standard grid so users
+       don't see the same lead twice as they paginate. #}
+    {% set _feature_card = null %}
+    {% set _grid_cards = index_entries %}
+    {% if index_page|default(1) == 1 %}
+      {% set _feature_card = index_entries|first %}
+      {% set _grid_cards = index_entries|slice(1) %}
+    {% endif %}
+
+    <div class="guides-body guides-shell">
+      {% if _feature_card %}
+        {% set _frow = _feature_card.row %}
+        <a class="guide-feature" href="/guides/{{ _frow.slug|e('html_attr') }}" aria-label="Read featured guide: {{ _frow.title|e('html_attr') }}">
+          {% if _feature_card.featured_url %}
+            <div class="guide-feature-media">
+              <img src="{{ _feature_card.featured_url|e('html_attr') }}" alt="" loading="lazy" />
+            </div>
+          {% endif %}
+          <div class="guide-feature-body">
+            <span class="guide-feature-eyebrow">
+              <i class="fa-solid fa-star" aria-hidden="true"></i>
+              Featured guide
+            </span>
+            <h2 class="guide-feature-title">{{ _frow.title|e }}</h2>
+            {% if _feature_card.excerpt_plain %}
+              <p class="guide-feature-excerpt">{{ _feature_card.excerpt_plain|e }}</p>
+            {% endif %}
+            {% if _frow.published_at or _feature_card.reading_min %}
+              <div class="guide-feature-meta">
+                {% if _frow.published_at %}
+                  <span><i class="fa-regular fa-calendar" aria-hidden="true"></i> {{ _frow.published_at|date('j M Y') }}</span>
+                {% endif %}
+                {% if _feature_card.reading_min %}
+                  <span><i class="fa-regular fa-clock" aria-hidden="true"></i> {{ _feature_card.reading_min }} min read</span>
+                {% endif %}
+              </div>
+            {% endif %}
+            <span class="guide-feature-cta">
+              Read the guide <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </span>
+          </div>
+        </a>
+      {% endif %}
+
+      {% if _grid_cards|length > 0 %}
+        <div class="guides-grid">
+          {% for card in _grid_cards %}
+            {% set _row = card.row %}
+            <a class="guide-card" href="/guides/{{ _row.slug|e('html_attr') }}">
+              <div class="guide-card-media">
+                {% if card.featured_url %}
+                  <img src="{{ card.featured_url|e('html_attr') }}" alt="" loading="lazy" />
+                {% else %}
+                  <img class="is-placeholder" src="{{ theme_asset('images/guide-placeholder.svg') }}" alt="" loading="lazy" />
+                {% endif %}
+              </div>
+              <div class="guide-card-body">
+                {# No "Guide" eyebrow on these — we're on /guides, so
+                   labelling each card as a guide is redundant chrome.
+                   Reading time + date carry their weight in the meta
+                   strip at the bottom instead. #}
+                <h2 class="guide-card-title">{{ _row.title|e }}</h2>
+                {% if card.excerpt_plain %}
+                  <p class="guide-card-excerpt">{{ card.excerpt_plain|e }}</p>
+                {% endif %}
+                {% if _row.published_at or card.reading_min %}
+                  <div class="guide-card-meta">
+                    {% if _row.published_at %}
+                      <span><i class="fa-regular fa-calendar" aria-hidden="true"></i>{{ _row.published_at|date('j M Y') }}</span>
+                    {% endif %}
+                    {% if card.reading_min %}
+                      <span><i class="fa-regular fa-clock" aria-hidden="true"></i>{{ card.reading_min }} min</span>
+                    {% endif %}
+                  </div>
+                {% endif %}
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if index_total_pages|default(1) > 1 %}
+      <nav class="guides-pager" aria-label="Pagination">
+        {% if index_page > 1 %}
+          <a href="/guides?page={{ index_page - 1 }}" rel="prev" aria-label="Previous page">
+            <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+        {% for item in index_pager_items|default([]) %}
+          {% if item == 'gap' %}
+            <span class="is-gap">…</span>
+          {% elseif item == index_page %}
+            <span class="is-current" aria-current="page">{{ item }}</span>
+          {% else %}
+            <a href="/guides?page={{ item }}">{{ item }}</a>
+          {% endif %}
+        {% endfor %}
+        {% if index_page < index_total_pages %}
+          <a href="/guides?page={{ index_page + 1 }}" rel="next" aria-label="Next page">
+            <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+          </a>
+        {% endif %}
+      </nav>
+    {% endif %}
+  {% endif %}
+
+{% endblock body %}

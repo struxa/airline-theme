@@ -1,0 +1,52 @@
+{# Cabin + Avios filter pills — included on the map overlay and standalone when no map. #}
+{% set _pill_colours = pill_colours|default({
+  0: '100, 116, 139',
+  10000: '11, 139, 85',
+  15000: '13, 148, 136',
+  25000: '21, 87, 232',
+  50000: '217, 119, 6',
+}) %}
+{% set _cabin_icons = cabin_icons|default({
+  economy: 'fa-plane',
+  premium: 'fa-plane-departure',
+  business: 'fa-briefcase',
+  first: 'fa-crown',
+}) %}
+
+<div class="dest-filters" role="region" aria-label="Filter destinations by cabin and Avios cost">
+  <p class="dest-filters__head"><i class="fa-solid fa-chair"></i> Cabin class</p>
+  <div class="dest-filters__list" role="tablist" data-filter-group="cabin">
+    <button type="button" class="dest-filter is-active" role="tab" aria-selected="true" data-cabin="any" style="--tier: {{ _pill_colours[0] }};">
+      All cabins
+      <span class="dest-filter__count">{{ cabin_availability.any|default(total) }}</span>
+    </button>
+    {% for _slug, _label in cabin_labels %}
+      {% set _cabin_count = cabin_availability[_slug]|default(0) %}
+      <button type="button" class="dest-filter" role="tab" aria-selected="false" data-cabin="{{ _slug }}" style="--tier: {{ _pill_colours[0] }};"
+        {% if _cabin_count == 0 %}disabled aria-disabled="true" title="No destinations have a {{ _label }} fare on file"{% endif %}>
+        <i class="fa-solid {{ _cabin_icons[_slug]|default('fa-plane') }}" style="font-size:11px;"></i>
+        {{ _label }}
+        <span class="dest-filter__count">{{ _cabin_count }}</span>
+      </button>
+    {% endfor %}
+  </div>
+
+  <div class="dest-filters__divider" aria-hidden="true"></div>
+
+  <p class="dest-filters__head"><i class="fa-solid fa-coins"></i> Avios cost</p>
+  <div class="dest-filters__list" role="tablist" data-filter-group="avios">
+    <button type="button" class="dest-filter is-active" role="tab" aria-selected="true" data-max="0" style="--tier: {{ _pill_colours[0] }};">
+      All destinations
+      <span class="dest-filter__count" data-count-for="all">{{ filter_counts['any__all']|default(total) }}</span>
+    </button>
+    {% for t in filter_thresholds %}
+      {% set _count = filter_counts['any__under_' ~ t]|default(0) %}
+      {% set _tier_rgb = _pill_colours[t]|default('100, 116, 139') %}
+      <button type="button" class="dest-filter" role="tab" aria-selected="false" data-max="{{ t }}" style="--tier: {{ _tier_rgb }};"
+        {% if _count == 0 %}disabled aria-disabled="true" title="No destinations at or under {{ t|number_format }} Avios"{% endif %}>
+        Up to {{ (t / 1000)|round }}k
+        <span class="dest-filter__count" data-count-for="{{ t }}">{{ _count }}</span>
+      </button>
+    {% endfor %}
+  </div>
+</div>

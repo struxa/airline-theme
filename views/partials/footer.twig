@@ -1,0 +1,39 @@
+{% set _site_name = settings.site_name|default('FL350') %}
+{% set _tagline = theme_settings.brand_tagline|default('Smarter Avios. Better journeys.') %}
+
+<footer>
+  <div class="container footer-grid">
+    <div class="brand" style="color:#fff">
+      <div class="logo logo--footer">
+        <img src="{{ theme_asset('images/fl350-logo.png') }}" alt="{{ _site_name|e('html_attr') }} logo" width="56" height="55" />
+      </div>
+      <div>
+        <h1>{{ _site_name|e }}</h1>
+        <p>{{ _tagline|e }}</p>
+        <p>● ● ● ●</p>
+      </div>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <a href="#">About Us</a>
+      <a href="#">Contact</a>
+      <a href="#">Advertise</a>
+    </div>
+    <div>
+      <h4>Resources</h4>
+      <a href="/guides">Guides</a>
+      <a href="#">Tools &amp; Calculators</a>
+      <a href="#">Avios Academy</a>
+      <a href="https://www.avios.com/" target="_blank" rel="noopener noreferrer">Avios.com</a>
+    </div>
+    <div>
+      <h4>Legal</h4>
+      <a href="#">Terms &amp; Conditions</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Cookie Policy</a>
+    </div>
+    <div>
+      <p>© {{ 'now'|date('Y') }} {{ _site_name|e }}<br>All rights reserved.</p>
+    </div>
+  </div>
+</footer>

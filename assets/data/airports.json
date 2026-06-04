@@ -1,0 +1,1722 @@
+{
+    "ABV": {
+        "city": "Abuja",
+        "country": "Nigeria",
+        "flag": "🇳🇬",
+        "lat": 9.00679,
+        "lng": 7.26317,
+        "name": "Nnamdi Azikiwe International Airport"
+    },
+    "ABZ": {
+        "city": "Aberdeen",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 57.2019,
+        "lng": -2.19778,
+        "name": "Aberdeen Dyce Airport"
+    },
+    "ACC": {
+        "city": "Accra",
+        "country": "Ghana",
+        "flag": "🇬🇭",
+        "lat": 5.60519,
+        "lng": -0.16679,
+        "name": "Kotoka International Airport"
+    },
+    "ACE": {
+        "city": "Arrecife",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 28.9455,
+        "lng": -13.6052,
+        "name": "Lanzarote Airport"
+    },
+    "ADB": {
+        "city": "Izmir",
+        "country": "Turkey",
+        "flag": "🇹🇷",
+        "lat": 38.2924,
+        "lng": 27.157,
+        "name": "Adnan Menderes International Airport"
+    },
+    "AGA": {
+        "city": "Agadir",
+        "country": "Morocco",
+        "flag": "🇲🇦",
+        "lat": 30.325,
+        "lng": -9.41307,
+        "name": "Al Massira Airport"
+    },
+    "AGP": {
+        "city": "Malaga",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 36.6749,
+        "lng": -4.49911,
+        "name": "Málaga Airport"
+    },
+    "ALC": {
+        "city": "Alicante",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 38.2822,
+        "lng": -0.55816,
+        "name": "Alicante International Airport"
+    },
+    "ALG": {
+        "city": "Algier",
+        "country": "Algeria",
+        "flag": "🇩🇿",
+        "lat": 36.691,
+        "lng": 3.21541,
+        "name": "Houari Boumediene Airport"
+    },
+    "AMM": {
+        "city": "Amman",
+        "country": "Jordan",
+        "flag": "🇯🇴",
+        "lat": 31.7226,
+        "lng": 35.9932,
+        "name": "Queen Alia International Airport"
+    },
+    "AMS": {
+        "city": "Amsterdam",
+        "country": "Netherlands",
+        "flag": "🇳🇱",
+        "lat": 52.3086,
+        "lng": 4.76389,
+        "name": "Amsterdam Airport Schiphol"
+    },
+    "ANU": {
+        "city": "Antigua",
+        "country": "Antigua and Barbuda",
+        "flag": "🇦🇬",
+        "lat": 17.1367,
+        "lng": -61.7927,
+        "name": "V.C. Bird International Airport"
+    },
+    "ARN": {
+        "city": "Stockholm",
+        "country": "Sweden",
+        "flag": "🇸🇪",
+        "lat": 59.64849,
+        "lng": 17.92883,
+        "name": "Stockholm-Arlanda Airport"
+    },
+    "ATH": {
+        "city": "Athens",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 37.9364,
+        "lng": 23.9445,
+        "name": "Eleftherios Venizelos International Airport"
+    },
+    "ATL": {
+        "city": "Atlanta",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 33.6367,
+        "lng": -84.4281,
+        "name": "Hartsfield Jackson Atlanta International Airport"
+    },
+    "AUA": {
+        "city": "Oranjestad",
+        "country": "Aruba",
+        "flag": "🇦🇼",
+        "lat": 12.5014,
+        "lng": -70.0152,
+        "name": "Queen Beatrix International Airport"
+    },
+    "AUH": {
+        "city": "Abu Dhabi",
+        "country": "United Arab Emirates",
+        "flag": "🇦🇪",
+        "lat": 24.433,
+        "lng": 54.6511,
+        "name": "Abu Dhabi International Airport"
+    },
+    "AUS": {
+        "city": "Austin",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 30.1945,
+        "lng": -97.6699,
+        "name": "Austin Bergstrom International Airport"
+    },
+    "AYT": {
+        "city": "Antalya",
+        "country": "Turkey",
+        "flag": "🇹🇷",
+        "lat": 36.8987,
+        "lng": 30.8005,
+        "name": "Antalya International Airport"
+    },
+    "BAH": {
+        "city": "Bahrain",
+        "country": "Bahrain",
+        "flag": "🇧🇭",
+        "lat": 26.2708,
+        "lng": 50.6336,
+        "name": "Bahrain International Airport"
+    },
+    "BCN": {
+        "city": "Barcelona",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 41.2971,
+        "lng": 2.07846,
+        "name": "Barcelona International Airport"
+    },
+    "BDA": {
+        "city": "Bermuda",
+        "country": "Bermuda",
+        "flag": "🇧🇲",
+        "lat": 32.364,
+        "lng": -64.6787,
+        "name": "L.F. Wade International International Airport"
+    },
+    "BDS": {
+        "city": "Brindisi",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 40.6576,
+        "lng": 17.947,
+        "name": "Brindisi – Salento Airport"
+    },
+    "BER": {
+        "city": "Berlin",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 52.36667,
+        "lng": 13.50333,
+        "name": "Berlin Brandenburg Airport"
+    },
+    "BGI": {
+        "city": "Bridgetown",
+        "country": "Barbados",
+        "flag": "🇧🇧",
+        "lat": 13.0746,
+        "lng": -59.4925,
+        "name": "Sir Grantley Adams International Airport"
+    },
+    "BHD": {
+        "city": "Belfast",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 54.6181,
+        "lng": -5.8725,
+        "name": "George Best Belfast City Airport"
+    },
+    "BIA": {
+        "city": "Bastia",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 42.5527,
+        "lng": 9.48373,
+        "name": "Bastia-Poretta Airport"
+    },
+    "BIO": {
+        "city": "Bilbao",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 43.3011,
+        "lng": -2.91061,
+        "name": "Bilbao Airport"
+    },
+    "BJV": {
+        "city": "Bodrum",
+        "country": "Turkey",
+        "flag": "🇹🇷",
+        "lat": 37.2506,
+        "lng": 27.6643,
+        "name": "Milas Bodrum International Airport"
+    },
+    "BKK": {
+        "city": "Bangkok",
+        "country": "Thailand",
+        "flag": "🇹🇭",
+        "lat": 13.6811,
+        "lng": 100.747,
+        "name": "Suvarnabhumi Airport"
+    },
+    "BLL": {
+        "city": "Billund",
+        "country": "Denmark",
+        "flag": "🇩🇰",
+        "lat": 55.7403,
+        "lng": 9.15178,
+        "name": "Billund Airport"
+    },
+    "BLQ": {
+        "city": "Bologna",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 44.5354,
+        "lng": 11.2887,
+        "name": "Bologna Guglielmo Marconi Airport"
+    },
+    "BLR": {
+        "city": "Bangalore",
+        "country": "India",
+        "flag": "🇮🇳",
+        "lat": 13.1979,
+        "lng": 77.7063,
+        "name": "Kempegowda International Airport"
+    },
+    "BNA": {
+        "city": "Nashville",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 36.1245,
+        "lng": -86.6782,
+        "name": "Nashville International Airport"
+    },
+    "BOD": {
+        "city": "Bordeaux",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 44.8283,
+        "lng": -0.71556,
+        "name": "Bordeaux-Mérignac Airport"
+    },
+    "BOM": {
+        "city": "Mumbai",
+        "country": "India",
+        "flag": "🇮🇳",
+        "lat": 19.0887,
+        "lng": 72.8679,
+        "name": "Chhatrapati Shivaji Maharaj International Airport"
+    },
+    "BOS": {
+        "city": "Boston",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 42.3643,
+        "lng": -71.0052,
+        "name": "General Edward Lawrence Logan International Airport"
+    },
+    "BRI": {
+        "city": "Bari",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 41.1389,
+        "lng": 16.7606,
+        "name": "Bari Karol Wojtyła Airport"
+    },
+    "BRU": {
+        "city": "Brussels",
+        "country": "Belgium",
+        "flag": "🇧🇪",
+        "lat": 50.9014,
+        "lng": 4.48444,
+        "name": "Brussels Airport"
+    },
+    "BSL": {
+        "city": "Mulhouse",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 47.59,
+        "lng": 7.52917,
+        "name": "EuroAirport Basel-Mulhouse-Freiburg Airport"
+    },
+    "BUD": {
+        "city": "Budapest",
+        "country": "Hungary",
+        "flag": "🇭🇺",
+        "lat": 47.42976,
+        "lng": 19.26109,
+        "name": "Budapest Liszt Ferenc International Airport"
+    },
+    "BWI": {
+        "city": "Baltimore",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 39.1754,
+        "lng": -76.6683,
+        "name": "Baltimore\/Washington International Thurgood Marshall Airport"
+    },
+    "CAG": {
+        "city": "Cagliari",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 39.2515,
+        "lng": 9.05428,
+        "name": "Cagliari Elmas Airport"
+    },
+    "CAI": {
+        "city": "Cairo",
+        "country": "Egypt",
+        "flag": "🇪🇬",
+        "lat": 30.1219,
+        "lng": 31.4056,
+        "name": "Cairo International Airport"
+    },
+    "CDG": {
+        "city": "Paris (Roissy-en-France, Val-d'Oise)",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 49.00896,
+        "lng": 2.55412,
+        "name": "Charles de Gaulle International Airport"
+    },
+    "CFU": {
+        "city": "Kerkyra\/corfu",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 39.6019,
+        "lng": 19.9117,
+        "name": "Ioannis Kapodistrias International Airport"
+    },
+    "CGN": {
+        "city": "Cologne",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 50.8659,
+        "lng": 7.14274,
+        "name": "Cologne Bonn Airport"
+    },
+    "CHQ": {
+        "city": "Chania",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 35.5317,
+        "lng": 24.1497,
+        "name": "Chania International Airport"
+    },
+    "CMF": {
+        "city": "Chambery",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 45.6381,
+        "lng": 5.88023,
+        "name": "Chambéry-Savoie Airport"
+    },
+    "CPH": {
+        "city": "Copenhagen",
+        "country": "Denmark",
+        "flag": "🇩🇰",
+        "lat": 55.6179,
+        "lng": 12.656,
+        "name": "Copenhagen Kastrup Airport"
+    },
+    "CPT": {
+        "city": "Cape Town",
+        "country": "South Africa",
+        "flag": "🇿🇦",
+        "lat": -33.9648,
+        "lng": 18.6017,
+        "name": "Cape Town International Airport"
+    },
+    "CTA": {
+        "city": "Catania",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 37.4668,
+        "lng": 15.0664,
+        "name": "Catania-Fontanarossa Airport"
+    },
+    "CUN": {
+        "city": "Cancun",
+        "country": "Mexico",
+        "flag": "🇲🇽",
+        "lat": 21.0365,
+        "lng": -86.8771,
+        "name": "Cancún International Airport"
+    },
+    "CVG": {
+        "city": "Cincinnati",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 39.0488,
+        "lng": -84.6678,
+        "name": "Cincinnati Northern Kentucky International Airport"
+    },
+    "DBV": {
+        "city": "Dubrovnik",
+        "country": "Croatia",
+        "flag": "🇭🇷",
+        "lat": 42.5614,
+        "lng": 18.2682,
+        "name": "Dubrovnik Airport"
+    },
+    "DEL": {
+        "city": "Delhi",
+        "country": "India",
+        "flag": "🇮🇳",
+        "lat": 28.5665,
+        "lng": 77.1031,
+        "name": "Indira Gandhi International Airport"
+    },
+    "DEN": {
+        "city": "Denver",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 39.8617,
+        "lng": -104.673,
+        "name": "Denver International Airport"
+    },
+    "DFW": {
+        "city": "Dallas-Fort Worth",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 32.8968,
+        "lng": -97.038,
+        "name": "Dallas Fort Worth International Airport"
+    },
+    "DLM": {
+        "city": "Dalaman",
+        "country": "Turkey",
+        "flag": "🇹🇷",
+        "lat": 36.7131,
+        "lng": 28.7925,
+        "name": "Dalaman International Airport"
+    },
+    "DOH": {
+        "city": "Doha",
+        "country": "Qatar",
+        "flag": "🇶🇦",
+        "lat": 25.27306,
+        "lng": 51.60806,
+        "name": "Hamad International Airport"
+    },
+    "DUB": {
+        "city": "Dublin",
+        "country": "Ireland",
+        "flag": "🇮🇪",
+        "lat": 53.4213,
+        "lng": -6.27007,
+        "name": "Dublin Airport"
+    },
+    "DUS": {
+        "city": "Duesseldorf",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 51.2895,
+        "lng": 6.76678,
+        "name": "Düsseldorf Airport"
+    },
+    "DXB": {
+        "city": "Dubai",
+        "country": "United Arab Emirates",
+        "flag": "🇦🇪",
+        "lat": 25.2528,
+        "lng": 55.3644,
+        "name": "Dubai International Airport"
+    },
+    "EAS": {
+        "city": "Hondarribia",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 43.3565,
+        "lng": -1.79061,
+        "name": "San Sebastián Airport"
+    },
+    "EDI": {
+        "city": "Edinburgh",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 55.95,
+        "lng": -3.3725,
+        "name": "Edinburgh Airport"
+    },
+    "EFL": {
+        "city": "Keffallinia",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 38.1201,
+        "lng": 20.5005,
+        "name": "Kefallinia Airport"
+    },
+    "EGC": {
+        "city": "Bergerac",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 44.8253,
+        "lng": 0.51861,
+        "name": "Bergerac-Roumanière Airport"
+    },
+    "EWR": {
+        "city": "Newark",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 40.6894,
+        "lng": -74.17055,
+        "name": "Newark Liberty International Airport"
+    },
+    "EZE": {
+        "city": "Buenos Aires",
+        "country": "Argentina",
+        "flag": "🇦🇷",
+        "lat": -34.8222,
+        "lng": -58.5358,
+        "name": "Ministro Pistarini International Airport"
+    },
+    "FAO": {
+        "city": "Faro",
+        "country": "Portugal",
+        "flag": "🇵🇹",
+        "lat": 37.0144,
+        "lng": -7.96591,
+        "name": "Faro Airport"
+    },
+    "FCO": {
+        "city": "Rome",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 41.80453,
+        "lng": 12.252,
+        "name": "Rome–Fiumicino Leonardo da Vinci International Airport"
+    },
+    "FLR": {
+        "city": "Florence",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 43.81,
+        "lng": 11.2051,
+        "name": "Peretola Airport"
+    },
+    "FNC": {
+        "city": "Funchal",
+        "country": "Portugal",
+        "flag": "🇵🇹",
+        "lat": 32.6979,
+        "lng": -16.7745,
+        "name": "Madeira Airport"
+    },
+    "FRA": {
+        "city": "Frankfurt",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 50.03333,
+        "lng": 8.57056,
+        "name": "Frankfurt am Main Airport"
+    },
+    "FSC": {
+        "city": "Figari",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 41.5006,
+        "lng": 9.09778,
+        "name": "Figari Sud-Corse Airport"
+    },
+    "GCM": {
+        "city": "Georgetown",
+        "country": "Cayman Islands",
+        "flag": "🇰🇾",
+        "lat": 19.2928,
+        "lng": -81.3577,
+        "name": "Owen Roberts International Airport"
+    },
+    "GDT": {
+        "city": "Cockburn Town",
+        "country": "Turks and Caicos Islands",
+        "flag": "🇹🇨",
+        "lat": 21.4445,
+        "lng": -71.1423,
+        "name": "JAGS McCartney International Airport"
+    },
+    "GEO": {
+        "city": "Georgetown",
+        "country": "Guyana",
+        "flag": "🇬🇾",
+        "lat": 6.49855,
+        "lng": -58.2541,
+        "name": "Cheddi Jagan International Airport"
+    },
+    "GIB": {
+        "city": "Gibraltar",
+        "country": "Gibraltar",
+        "flag": "🇬🇮",
+        "lat": 36.1512,
+        "lng": -5.34966,
+        "name": "Gibraltar Airport"
+    },
+    "GIG": {
+        "city": "Rio De Janeiro",
+        "country": "Brazil",
+        "flag": "🇧🇷",
+        "lat": -22.81,
+        "lng": -43.25056,
+        "name": "Rio Galeão – Tom Jobim International Airport"
+    },
+    "GLA": {
+        "city": "Glasgow",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 55.8719,
+        "lng": -4.43306,
+        "name": "Glasgow International Airport"
+    },
+    "GMP": {
+        "city": "Seoul",
+        "country": "Korea, Republic of",
+        "flag": "🇰🇷",
+        "lat": 37.5583,
+        "lng": 126.791,
+        "name": "Gimpo International Airport"
+    },
+    "GNB": {
+        "city": "Grenoble",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 45.3629,
+        "lng": 5.32937,
+        "name": "Grenoble-Isère Airport"
+    },
+    "GND": {
+        "city": "Point Salines",
+        "country": "Grenada",
+        "flag": "🇬🇩",
+        "lat": 12.0042,
+        "lng": -61.7862,
+        "name": "Point Salines International Airport"
+    },
+    "GOA": {
+        "city": "Genoa",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 44.4133,
+        "lng": 8.8375,
+        "name": "Genoa Cristoforo Colombo Airport"
+    },
+    "GOT": {
+        "city": "Gothenborg",
+        "country": "Sweden",
+        "flag": "🇸🇪",
+        "lat": 57.6628,
+        "lng": 12.2798,
+        "name": "Gothenburg-Landvetter Airport"
+    },
+    "GRU": {
+        "city": "São Paulo",
+        "country": "Brazil",
+        "flag": "🇧🇷",
+        "lat": -23.43127,
+        "lng": -46.46995,
+        "name": "São Paulo\/Guarulhos–Governor André Franco Montoro International Airport"
+    },
+    "GRX": {
+        "city": "Granada",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 37.1887,
+        "lng": -3.77736,
+        "name": "Federico Garcia Lorca Airport"
+    },
+    "GVA": {
+        "city": "Geneva",
+        "country": "Switzerland",
+        "flag": "🇨🇭",
+        "lat": 46.2381,
+        "lng": 6.10895,
+        "name": "Geneva Cointrin International Airport"
+    },
+    "HAJ": {
+        "city": "Hannover",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 52.4611,
+        "lng": 9.68508,
+        "name": "Hannover Airport"
+    },
+    "HAM": {
+        "city": "Hamburg",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 53.6304,
+        "lng": 9.98823,
+        "name": "Hamburg Airport"
+    },
+    "HER": {
+        "city": "Heraklion",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 35.3397,
+        "lng": 25.1803,
+        "name": "Heraklion International Nikos Kazantzakis Airport"
+    },
+    "HKG": {
+        "city": "Hong Kong",
+        "country": "Hong Kong",
+        "flag": "🇭🇰",
+        "lat": 22.3089,
+        "lng": 113.915,
+        "name": "Hong Kong International Airport"
+    },
+    "HND": {
+        "city": "Tokyo",
+        "country": "Japan",
+        "flag": "🇯🇵",
+        "lat": 35.54968,
+        "lng": 139.78696,
+        "name": "Tokyo Haneda International Airport"
+    },
+    "HYD": {
+        "city": "Hyderabad",
+        "country": "India",
+        "flag": "🇮🇳",
+        "lat": 17.23132,
+        "lng": 78.42986,
+        "name": "Rajiv Gandhi International Airport"
+    },
+    "IAD": {
+        "city": "Dulles",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 38.9445,
+        "lng": -77.4558,
+        "name": "Washington Dulles International Airport"
+    },
+    "IAH": {
+        "city": "Houston",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 29.9844,
+        "lng": -95.3414,
+        "name": "George Bush Intercontinental Houston Airport"
+    },
+    "IBZ": {
+        "city": "Ibiza",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 38.8729,
+        "lng": 1.37312,
+        "name": "Ibiza Airport"
+    },
+    "INN": {
+        "city": "Innsbruck",
+        "country": "Austria",
+        "flag": "🇦🇹",
+        "lat": 47.2602,
+        "lng": 11.344,
+        "name": "Innsbruck Airport"
+    },
+    "INV": {
+        "city": "Inverness",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 57.5425,
+        "lng": -4.0475,
+        "name": "Inverness Airport"
+    },
+    "ISB": {
+        "city": "Islamabad",
+        "country": "Pakistan",
+        "flag": "🇵🇰",
+        "lat": 33.56071,
+        "lng": 72.85161,
+        "name": "New Islamabad International Airport"
+    },
+    "IST": {
+        "city": "Istanbul",
+        "country": "Turkey",
+        "flag": "🇹🇷",
+        "lat": 41.27528,
+        "lng": 28.75194,
+        "name": "Istanbul Airport"
+    },
+    "IVL": {
+        "city": "Ivalo",
+        "country": "Finland",
+        "flag": "🇫🇮",
+        "lat": 68.6073,
+        "lng": 27.4053,
+        "name": "Ivalo Airport"
+    },
+    "JED": {
+        "city": "Jeddah",
+        "country": "Saudi Arabia",
+        "flag": "🇸🇦",
+        "lat": 21.6796,
+        "lng": 39.1565,
+        "name": "King Abdulaziz International Airport"
+    },
+    "JER": {
+        "city": "Jersey",
+        "country": "Jersey",
+        "flag": "🇯🇪",
+        "lat": 49.2079,
+        "lng": -2.19551,
+        "name": "Jersey Airport"
+    },
+    "JFK": {
+        "city": "New York",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 40.63945,
+        "lng": -73.77932,
+        "name": "John F. Kennedy International Airport"
+    },
+    "JMK": {
+        "city": "Mykonos",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 37.4351,
+        "lng": 25.3481,
+        "name": "Mykonos Island National Airport"
+    },
+    "JNB": {
+        "city": "Johannesburg",
+        "country": "South Africa",
+        "flag": "🇿🇦",
+        "lat": -26.1392,
+        "lng": 28.246,
+        "name": "OR Tambo International Airport"
+    },
+    "JSI": {
+        "city": "Skiathos",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 39.1771,
+        "lng": 23.5037,
+        "name": "Skiathos Island National Airport"
+    },
+    "JTR": {
+        "city": "Santorini Island",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 36.40005,
+        "lng": 25.47864,
+        "name": "Santorini International Airport"
+    },
+    "KEF": {
+        "city": "Reykjavík",
+        "country": "Iceland",
+        "flag": "🇮🇸",
+        "lat": 63.985,
+        "lng": -22.6056,
+        "name": "Keflavik International Airport"
+    },
+    "KGS": {
+        "city": "Kos",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 36.7933,
+        "lng": 27.0917,
+        "name": "Kos Airport"
+    },
+    "KIN": {
+        "city": "Kingston",
+        "country": "Jamaica",
+        "flag": "🇯🇲",
+        "lat": 17.9357,
+        "lng": -76.7875,
+        "name": "Norman Manley International Airport"
+    },
+    "KLX": {
+        "city": "Kalamata",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 37.0683,
+        "lng": 22.0255,
+        "name": "Kalamata Airport"
+    },
+    "KRK": {
+        "city": "Krakow",
+        "country": "Poland",
+        "flag": "🇵🇱",
+        "lat": 50.0777,
+        "lng": 19.7848,
+        "name": "Kraków John Paul II International Airport"
+    },
+    "KUL": {
+        "city": "Kuala Lumpur",
+        "country": "Malaysia",
+        "flag": "🇲🇾",
+        "lat": 2.74558,
+        "lng": 101.71,
+        "name": "Kuala Lumpur International Airport"
+    },
+    "KWI": {
+        "city": "Kuwait",
+        "country": "Kuwait",
+        "flag": "🇰🇼",
+        "lat": 29.2266,
+        "lng": 47.9689,
+        "name": "Kuwait International Airport"
+    },
+    "LAS": {
+        "city": "Las Vegas",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 36.0801,
+        "lng": -115.152,
+        "name": "McCarran International Airport"
+    },
+    "LAX": {
+        "city": "Los Angeles",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 33.9425,
+        "lng": -118.408,
+        "name": "Los Angeles International Airport"
+    },
+    "LCA": {
+        "city": "Larnaca",
+        "country": "Cyprus",
+        "flag": "🇨🇾",
+        "lat": 34.8751,
+        "lng": 33.6249,
+        "name": "Larnaca International Airport"
+    },
+    "LEI": {
+        "city": "Almeria",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 36.8439,
+        "lng": -2.3701,
+        "name": "Almería International Airport"
+    },
+    "LHR": {
+        "city": "London",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 51.4706,
+        "lng": -0.46194,
+        "name": "London Heathrow Airport"
+    },
+    "LIG": {
+        "city": "Limoges",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 45.8628,
+        "lng": 1.17944,
+        "name": "Limoges Airport"
+    },
+    "LIN": {
+        "city": "Milan",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 45.4451,
+        "lng": 9.2767,
+        "name": "Milan Linate Airport"
+    },
+    "LIS": {
+        "city": "Lisbon",
+        "country": "Portugal",
+        "flag": "🇵🇹",
+        "lat": 38.7813,
+        "lng": -9.13592,
+        "name": "Humberto Delgado Airport (Lisbon Portela Airport)"
+    },
+    "LJU": {
+        "city": "Ljubljana",
+        "country": "Slovenia",
+        "flag": "🇸🇮",
+        "lat": 46.2237,
+        "lng": 14.4576,
+        "name": "Ljubljana Jože Pučnik Airport"
+    },
+    "LOS": {
+        "city": "Lagos",
+        "country": "Nigeria",
+        "flag": "🇳🇬",
+        "lat": 6.57737,
+        "lng": 3.32116,
+        "name": "Murtala Muhammed International Airport"
+    },
+    "LPA": {
+        "city": "Gran Canaria",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 27.9319,
+        "lng": -15.3866,
+        "name": "Gran Canaria Airport"
+    },
+    "LUX": {
+        "city": "Luxemburg",
+        "country": "Luxembourg",
+        "flag": "🇱🇺",
+        "lat": 49.62333,
+        "lng": 6.20444,
+        "name": "Luxembourg-Findel International Airport"
+    },
+    "LYS": {
+        "city": "Lyon",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 45.72556,
+        "lng": 5.08111,
+        "name": "Lyon Saint-Exupéry Airport"
+    },
+    "MAA": {
+        "city": "Madras",
+        "country": "India",
+        "flag": "🇮🇳",
+        "lat": 12.99001,
+        "lng": 80.1693,
+        "name": "Chennai International Airport"
+    },
+    "MAD": {
+        "city": "Madrid",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 40.47193,
+        "lng": -3.56264,
+        "name": "Adolfo Suárez Madrid–Barajas Airport"
+    },
+    "MAH": {
+        "city": "Mahón",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 39.8626,
+        "lng": 4.2186,
+        "name": "Menorca Airport"
+    },
+    "MAN": {
+        "city": "Manchester",
+        "country": "United Kingdom",
+        "flag": "🇬🇧",
+        "lat": 53.3537,
+        "lng": -2.275,
+        "name": "Manchester Airport"
+    },
+    "MCO": {
+        "city": "Orlando",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 28.4294,
+        "lng": -81.309,
+        "name": "Orlando International Airport"
+    },
+    "MEX": {
+        "city": "Mexico City",
+        "country": "Mexico",
+        "flag": "🇲🇽",
+        "lat": 19.4361,
+        "lng": -99.0719,
+        "name": "Mexico City International Airport"
+    },
+    "MIA": {
+        "city": "Miami",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 25.7959,
+        "lng": -80.287,
+        "name": "Miami International Airport"
+    },
+    "MLA": {
+        "city": "Malta",
+        "country": "Malta",
+        "flag": "🇲🇹",
+        "lat": 35.8575,
+        "lng": 14.4775,
+        "name": "Malta International Airport"
+    },
+    "MLE": {
+        "city": "Male",
+        "country": "Maldives",
+        "flag": "🇲🇻",
+        "lat": 4.19183,
+        "lng": 73.5291,
+        "name": "Malé International Airport"
+    },
+    "MPL": {
+        "city": "Montpellier",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 43.5762,
+        "lng": 3.963,
+        "name": "Montpellier–Méditerranée Airport"
+    },
+    "MRS": {
+        "city": "Marseille",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 43.4392,
+        "lng": 5.2214,
+        "name": "Marseille Provence Airport"
+    },
+    "MRU": {
+        "city": "Port Louis",
+        "country": "Mauritius",
+        "flag": "🇲🇺",
+        "lat": -20.4302,
+        "lng": 57.6836,
+        "name": "Sir Seewoosagur Ramgoolam International Airport"
+    },
+    "MSY": {
+        "city": "New Orleans",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 29.9934,
+        "lng": -90.26467,
+        "name": "Louis Armstrong New Orleans International Airport"
+    },
+    "MUC": {
+        "city": "Munich",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 48.3538,
+        "lng": 11.7861,
+        "name": "Munich Airport"
+    },
+    "MXP": {
+        "city": "Milan",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 45.6306,
+        "lng": 8.7281,
+        "name": "Milan Malpensa Airport"
+    },
+    "NAP": {
+        "city": "Napoli",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 40.886,
+        "lng": 14.2908,
+        "name": "Naples International Airport"
+    },
+    "NAS": {
+        "city": "Nassau",
+        "country": "Bahamas",
+        "flag": "🇧🇸",
+        "lat": 25.039,
+        "lng": -77.4662,
+        "name": "Lynden Pindling International Airport"
+    },
+    "NBO": {
+        "city": "Nairobi",
+        "country": "Kenya",
+        "flag": "🇰🇪",
+        "lat": -1.31889,
+        "lng": 36.92823,
+        "name": "Jomo Kenyatta International Airport"
+    },
+    "NCE": {
+        "city": "Nice, Alpes-Maritimes",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 43.6584,
+        "lng": 7.21587,
+        "name": "Nice-Côte d'Azur Airport"
+    },
+    "NCL": {
+        "city": "Newcastle upon Tyne, Tyne and Wear",
+        "country": "United Kingdom of Great Britain and Northern Ireland",
+        "flag": "🇬🇧",
+        "lat": 55.03796,
+        "lng": -1.68958,
+        "name": "Newcastle International Airport"
+    },
+    "OLB": {
+        "city": "Olbia (SS)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 40.89895,
+        "lng": 9.51846,
+        "name": "Olbia Costa Smeralda Airport"
+    },
+    "OPO": {
+        "city": "Porto",
+        "country": "Portugal",
+        "flag": "🇵🇹",
+        "lat": 41.2481,
+        "lng": -8.68139,
+        "name": "Francisco de Sá Carneiro Airport"
+    },
+    "ORD": {
+        "city": "Chicago",
+        "country": "United States",
+        "flag": "🇺🇸",
+        "lat": 41.9786,
+        "lng": -87.9048,
+        "name": "Chicago O'Hare International Airport"
+    },
+    "OSL": {
+        "city": "Oslo (Gardermoen)",
+        "country": "Norway",
+        "flag": "🇳🇴",
+        "lat": 60.1939,
+        "lng": 11.1004,
+        "name": "Oslo-Gardermoen International Airport"
+    },
+    "OTP": {
+        "city": "Bucharest",
+        "country": "Romania",
+        "flag": "🇷🇴",
+        "lat": 44.57111,
+        "lng": 26.085,
+        "name": "Henri Coandă International Airport"
+    },
+    "PDL": {
+        "city": "Ponta Delgada",
+        "country": "Portugal",
+        "flag": "🇵🇹",
+        "lat": 37.7412,
+        "lng": -25.6979,
+        "name": "João Paulo II Airport"
+    },
+    "PDX": {
+        "city": "Portland",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 45.5887,
+        "lng": -122.598,
+        "name": "Portland International Airport"
+    },
+    "PEG": {
+        "city": "Perugia (PG)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 43.0959,
+        "lng": 12.5132,
+        "name": "Perugia San Francesco d'Assisi – Umbria International Airport"
+    },
+    "PFO": {
+        "city": "Paphos",
+        "country": "Cyprus",
+        "flag": "🇨🇾",
+        "lat": 34.718,
+        "lng": 32.4857,
+        "name": "Paphos International Airport"
+    },
+    "PHL": {
+        "city": "Philadelphia",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 39.8719,
+        "lng": -75.2411,
+        "name": "Philadelphia International Airport"
+    },
+    "PHX": {
+        "city": "Phoenix",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 33.4353,
+        "lng": -112.00591,
+        "name": "Phoenix Sky Harbor International Airport"
+    },
+    "PIT": {
+        "city": "Pittsburgh",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 40.4915,
+        "lng": -80.2329,
+        "name": "Pittsburgh International Airport"
+    },
+    "PLS": {
+        "city": "Providenciales",
+        "country": "Turks and Caicos Islands",
+        "flag": "🇹🇨",
+        "lat": 21.7737,
+        "lng": -72.26832,
+        "name": "Providenciales International Airport"
+    },
+    "PMI": {
+        "city": "Palma de Mallorca",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 39.5517,
+        "lng": 2.73881,
+        "name": "Palma de Mallorca Airport"
+    },
+    "PMO": {
+        "city": "Palermo",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 38.176,
+        "lng": 13.091,
+        "name": "Falcone–Borsellino Airport"
+    },
+    "POS": {
+        "city": "Port of Spain",
+        "country": "Trinidad and Tobago",
+        "flag": "🇹🇹",
+        "lat": 10.59535,
+        "lng": -61.33757,
+        "name": "Piarco International Airport"
+    },
+    "PRG": {
+        "city": "Prague",
+        "country": "Czechia",
+        "flag": "🇨🇿",
+        "lat": 50.10087,
+        "lng": 14.25991,
+        "name": "Václav Havel Airport Prague"
+    },
+    "PSA": {
+        "city": "Pisa (PI)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 43.6839,
+        "lng": 10.3927,
+        "name": "Pisa International Airport"
+    },
+    "PUJ": {
+        "city": "Punta Cana",
+        "country": "Dominican Republic",
+        "flag": "🇩🇴",
+        "lat": 18.56709,
+        "lng": -68.36456,
+        "name": "Punta Cana International Airport"
+    },
+    "PUY": {
+        "city": "Pula",
+        "country": "Croatia",
+        "flag": "🇭🇷",
+        "lat": 44.8935,
+        "lng": 13.9222,
+        "name": "Pula Airport"
+    },
+    "PVG": {
+        "city": "Shanghai (Pudong)",
+        "country": "China",
+        "flag": "🇨🇳",
+        "lat": 31.1434,
+        "lng": 121.805,
+        "name": "Shanghai Pudong International Airport"
+    },
+    "PVK": {
+        "city": "Preveza",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 38.9255,
+        "lng": 20.7653,
+        "name": "Aktion National Airport"
+    },
+    "RAK": {
+        "city": "Marrakech",
+        "country": "Morocco",
+        "flag": "🇲🇦",
+        "lat": 31.6069,
+        "lng": -8.0363,
+        "name": "Marrakech Menara Airport"
+    },
+    "RHO": {
+        "city": "Rhodes",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 36.4054,
+        "lng": 28.0862,
+        "name": "Rhodes International Airport \"Diagoras\""
+    },
+    "RIX": {
+        "city": "Riga",
+        "country": "Latvia",
+        "flag": "🇱🇻",
+        "lat": 56.92075,
+        "lng": 23.97071,
+        "name": "Riga International Airport"
+    },
+    "RTM": {
+        "city": "Rotterdam",
+        "country": "Netherlands, Kingdom of the",
+        "flag": "🇳🇱",
+        "lat": 51.9569,
+        "lng": 4.43722,
+        "name": "Rotterdam The Hague Airport"
+    },
+    "RUH": {
+        "city": "Riyadh",
+        "country": "Saudi Arabia",
+        "flag": "🇸🇦",
+        "lat": 24.9576,
+        "lng": 46.6988,
+        "name": "King Khalid International Airport"
+    },
+    "SAN": {
+        "city": "San Diego",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 32.7336,
+        "lng": -117.19,
+        "name": "San Diego International Airport"
+    },
+    "SCL": {
+        "city": "Santiago",
+        "country": "Chile",
+        "flag": "🇨🇱",
+        "lat": -33.393,
+        "lng": -70.7858,
+        "name": "Comodoro Arturo Merino Benítez International Airport"
+    },
+    "SDU": {
+        "city": "Rio de Janeiro",
+        "country": "Brazil",
+        "flag": "🇧🇷",
+        "lat": -22.9104,
+        "lng": -43.16282,
+        "name": "Santos Dumont Airport"
+    },
+    "SEA": {
+        "city": "Seattle",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 47.44794,
+        "lng": -122.31028,
+        "name": "Seattle–Tacoma International Airport"
+    },
+    "SFO": {
+        "city": "San Francisco",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 37.61981,
+        "lng": -122.37482,
+        "name": "San Francisco International Airport"
+    },
+    "SIN": {
+        "city": "Singapore",
+        "country": "Singapore",
+        "flag": "🇸🇬",
+        "lat": 1.35019,
+        "lng": 103.994,
+        "name": "Singapore Changi Airport"
+    },
+    "SJC": {
+        "city": "San Jose",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 37.36245,
+        "lng": -121.92919,
+        "name": "Norman Y. Mineta San Jose International Airport"
+    },
+    "SJO": {
+        "city": "San José (Alajuela)",
+        "country": "Costa Rica",
+        "flag": "🇨🇷",
+        "lat": 9.99386,
+        "lng": -84.2088,
+        "name": "Juan Santamaría International Airport"
+    },
+    "SKB": {
+        "city": "Basseterre",
+        "country": "Saint Kitts and Nevis",
+        "flag": "🇰🇳",
+        "lat": 17.31085,
+        "lng": -62.71912,
+        "name": "Robert L. Bradshaw International Airport"
+    },
+    "SKG": {
+        "city": "Thessaloniki",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 40.51928,
+        "lng": 22.97001,
+        "name": "Thessaloniki Macedonia International Airport"
+    },
+    "SLU": {
+        "city": "Castries",
+        "country": "Saint Lucia",
+        "flag": "🇱🇨",
+        "lat": 14.0202,
+        "lng": -60.9929,
+        "name": "George F. L. Charles Airport"
+    },
+    "SOF": {
+        "city": "Sofia",
+        "country": "Bulgaria",
+        "flag": "🇧🇬",
+        "lat": 42.69636,
+        "lng": 23.41767,
+        "name": "Sofia Airport"
+    },
+    "SPU": {
+        "city": "Split",
+        "country": "Croatia",
+        "flag": "🇭🇷",
+        "lat": 43.5389,
+        "lng": 16.298,
+        "name": "Split Saint Jerome Airport"
+    },
+    "SSH": {
+        "city": "Sharm El Sheikh",
+        "country": "Egypt",
+        "flag": "🇪🇬",
+        "lat": 27.97727,
+        "lng": 34.39472,
+        "name": "Sharm El Sheikh International Airport"
+    },
+    "STR": {
+        "city": "Stuttgart",
+        "country": "Germany",
+        "flag": "🇩🇪",
+        "lat": 48.6899,
+        "lng": 9.22196,
+        "name": "Stuttgart Airport"
+    },
+    "SVQ": {
+        "city": "Seville",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 37.418,
+        "lng": -5.89311,
+        "name": "Seville Airport"
+    },
+    "SYD": {
+        "city": "Sydney (Mascot)",
+        "country": "Australia",
+        "flag": "🇦🇺",
+        "lat": -33.9461,
+        "lng": 151.177,
+        "name": "Sydney Kingsford Smith International Airport"
+    },
+    "SZG": {
+        "city": "Salzburg",
+        "country": "Austria",
+        "flag": "🇦🇹",
+        "lat": 47.7933,
+        "lng": 13.0043,
+        "name": "Salzburg Airport"
+    },
+    "TAB": {
+        "city": "Scarborough",
+        "country": "Trinidad and Tobago",
+        "flag": "🇹🇹",
+        "lat": 11.14957,
+        "lng": -60.8313,
+        "name": "A.N.R. Robinson International Airport"
+    },
+    "TBS": {
+        "city": "Tbilisi",
+        "country": "Georgia",
+        "flag": "🇬🇪",
+        "lat": 41.6692,
+        "lng": 44.9547,
+        "name": "Tbilisi International Airport"
+    },
+    "TFS": {
+        "city": "Tenerife",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 28.0445,
+        "lng": -16.5725,
+        "name": "Tenerife Sur Airport"
+    },
+    "TIA": {
+        "city": "Rinas",
+        "country": "Albania",
+        "flag": "🇦🇱",
+        "lat": 41.4147,
+        "lng": 19.7206,
+        "name": "Tirana International Airport Mother Teresa"
+    },
+    "TLS": {
+        "city": "Toulouse\/Blagnac",
+        "country": "France",
+        "flag": "🇫🇷",
+        "lat": 43.6291,
+        "lng": 1.36382,
+        "name": "Toulouse-Blagnac Airport"
+    },
+    "TLV": {
+        "city": "Tel Aviv",
+        "country": "Israel",
+        "flag": "🇮🇱",
+        "lat": 32.0114,
+        "lng": 34.8867,
+        "name": "Ben Gurion International Airport"
+    },
+    "TOS": {
+        "city": "Tromsø",
+        "country": "Norway",
+        "flag": "🇳🇴",
+        "lat": 69.6833,
+        "lng": 18.9189,
+        "name": "Tromsø Airport"
+    },
+    "TPA": {
+        "city": "Tampa",
+        "country": "United States of America",
+        "flag": "🇺🇸",
+        "lat": 27.9755,
+        "lng": -82.5332,
+        "name": "Tampa International Airport"
+    },
+    "TRN": {
+        "city": "Caselle Torinese (TO)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 45.2008,
+        "lng": 7.64963,
+        "name": "Turin Airport"
+    },
+    "VCE": {
+        "city": "Venezia (VE)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 45.5053,
+        "lng": 12.3519,
+        "name": "Venice Marco Polo Airport"
+    },
+    "VIE": {
+        "city": "Vienna",
+        "country": "Austria",
+        "flag": "🇦🇹",
+        "lat": 48.1103,
+        "lng": 16.5697,
+        "name": "Vienna International Airport"
+    },
+    "VLC": {
+        "city": "Valencia",
+        "country": "Spain",
+        "flag": "🇪🇸",
+        "lat": 39.48916,
+        "lng": -0.48096,
+        "name": "Valencia Airport"
+    },
+    "VRN": {
+        "city": "Caselle (VR)",
+        "country": "Italy",
+        "flag": "🇮🇹",
+        "lat": 45.39496,
+        "lng": 10.8873,
+        "name": "Verona Villafranca Valerio Catullo Airport"
+    },
+    "WAW": {
+        "city": "Warsaw",
+        "country": "Poland",
+        "flag": "🇵🇱",
+        "lat": 52.1657,
+        "lng": 20.9671,
+        "name": "Warsaw Chopin Airport"
+    },
+    "YUL": {
+        "city": "Montreal",
+        "country": "Canada",
+        "flag": "🇨🇦",
+        "lat": 45.4706,
+        "lng": -73.7408,
+        "name": "Montréal–Pierre Elliott Trudeau International Airport"
+    },
+    "YVR": {
+        "city": "Vancouver",
+        "country": "Canada",
+        "flag": "🇨🇦",
+        "lat": 49.1939,
+        "lng": -123.184,
+        "name": "Vancouver International Airport"
+    },
+    "YYZ": {
+        "city": "Toronto",
+        "country": "Canada",
+        "flag": "🇨🇦",
+        "lat": 43.67594,
+        "lng": -79.62942,
+        "name": "Toronto Pearson International Airport"
+    },
+    "ZAG": {
+        "city": "Velika Gorica",
+        "country": "Croatia",
+        "flag": "🇭🇷",
+        "lat": 45.7429,
+        "lng": 16.0688,
+        "name": "Zagreb Franjo Tuđman International Airport"
+    },
+    "ZRH": {
+        "city": "Zurich",
+        "country": "Switzerland",
+        "flag": "🇨🇭",
+        "lat": 47.45806,
+        "lng": 8.54806,
+        "name": "Zürich Airport"
+    },
+    "ZTH": {
+        "city": "Zakynthos",
+        "country": "Greece",
+        "flag": "🇬🇷",
+        "lat": 37.7509,
+        "lng": 20.8843,
+        "name": "Zakynthos International Airport Dionysios Solomos"
+    }
+}
